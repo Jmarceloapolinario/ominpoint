@@ -1,0 +1,58 @@
+from sqlalchemy.orm import Session
+from datetime import datetime
+from schemas import estoqueSchema
+# Importando seus repositórios
+from repositorys import (
+    EstoqueRepository, 
+    MovimentacaoRepository, 
+    ClienteRepository
+)
+
+class estoqueService:
+    def __init__(self, db: Session):
+        self.db = db
+        self.estoque_repo = EstoqueRepository(db)
+        self.movimentacao_repo = MovimentacaoRepository(db)
+        self.cliente_repo = ClienteRepository(db)
+
+    def verificar_estoque(self, skip: int = 0, limit: int = 100):
+        return self.estoque_repo.get_all(skip=skip,limit=limit)
+
+    def criar_produto(self, estoque: estoqueSchema, usuario_id: int):
+        try:
+            novo_estoque = self.estoque_repo.create_Estoque(
+                lote=estoque.lote,
+                quantidade=estoque.quantidade,
+                produto=estoque.produto,
+                preco=estoque.preco,
+                codigoBarra=estoque.codigoBarra,
+                validade=estoque.validade
+            )
+            if estoque.quantidade > 0:
+                self.movimentacao_repo.create(
+                    lote=estoque.lote,
+                    tipo="ENTRADA_INICIAL",
+                    quantidade=estoque.quantidade,
+                    dataHora=datetime.now(),
+                    usuario_id=usuario_id
+                )
+
+            self.db.commit()
+            return novo_estoque
+        except Exception as e:
+            self.db.rollback()
+            raise ValueError(f"Erro ao criar produto: {str(e)}")
+
+    def get_by_barra(self, codigoBarra:str):
+        return self.estoque_repo.get_by_barra(codigoBarra)
+
+    def get_by_lote(self, lote:str):
+        return self.estoque_repo.get_by_lote(lote)
+
+    def exists_by_lote(self, lote:str):
+            return self.estoque_repo.exists_by_lote(lote)
+    
+    def update_quantidade(self, lote:str, quantidade: str):
+        return self.estoque_repo.update_quantidade(lote, quantidade)
+    
+

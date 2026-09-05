@@ -54,39 +54,4 @@ class PdvService:
         except Exception as e:
             # Se der erro em qualquer item, cancela tudo (rollback) para não dar baixa pela metade
             self.db.rollback()
-            raise ValueError(f"Erro ao processar venda: {str(e)}")
-
-    def verificar_estoque(self, skip: int = 0, limit: int = 100):
-        return self.estoque_repo.get_all(skip=skip,limit=limit)
-
-    def criar_produto(self, estoque: estoqueSchema, usuario_id: int):
-        try:
-            novo_estoque = self.estoque_repo.create_Estoque(
-                lote=estoque.lote,
-                quantidade=estoque.quantidade,
-                produto=estoque.produto,
-                preco=estoque.preco,
-                codigoBarra=estoque.codigoBarra,
-                validade=estoque.validade
-            )
-            if estoque.quantidade > 0:
-                self.movimentacao_repo.create(
-                    lote=estoque.lote,
-                    tipo="ENTRADA_INICIAL",
-                    quantidade=estoque.quantidade,
-                    dataHora=datetime.now(),
-                    usuario_id=usuario_id
-                )
-
-            self.db.commit()
-            return novo_estoque
-        except Exception as e:
-            self.db.rollback()
-            raise ValueError(f"Erro ao criar produto: {str(e)}")
-
-    
-
-        
-
-    
-
+            raise ValueError(f"Erro ao processar venda: {str(e)}")   
