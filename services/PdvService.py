@@ -40,7 +40,7 @@ class PdvService:
 
                 # 3. Registra a movimentação de saída
                 self.movimentacao_repo.create(
-                    lote=lote,
+                    estoque_id=estoque_atual.id,
                     tipo="SAIDA_VENDA",
                     quantidade=qtd_vendida,
                     dataHora=datetime.now(),

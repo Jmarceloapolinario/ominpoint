@@ -1,8 +1,9 @@
-from sqlalchemy import Column , Integer , String, Date
+from sqlalchemy import Column, Integer, String, Date
+from sqlalchemy.orm import relationship # ADICIONADO: Importação do relationship
 from config.configBd import Base
 
 class Usuario(Base):
-    __tablename__ = "usuarios"
+    __tablename__ = "usuario" # AJUSTADO: Deixei no singular para combinar com o ForeignKey da Movimentação
 
     id = Column("id", Integer, primary_key=True, autoincrement=True)
     nome = Column("nome", String, nullable=True)
@@ -11,7 +12,6 @@ class Usuario(Base):
     login = Column("login", String, nullable=True)
     senha = Column("senha", String, nullable=True)
     dataCriacao = Column("data_criacao", Date, nullable=True)
-
-
-
-
+    
+    # ADICIONADO: A rua de mão dupla para ligar com a Movimentacao
+    movimentacao = relationship("Movimentacao", back_populates="usuario")

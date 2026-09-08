@@ -30,7 +30,7 @@ class estoqueService:
             )
             if estoque.quantidade > 0:
                 self.movimentacao_repo.create(
-                    lote=estoque.lote,
+                    estoque_id=novo_estoque.id,
                     tipo="ENTRADA_INICIAL",
                     quantidade=estoque.quantidade,
                     dataHora=datetime.now(),

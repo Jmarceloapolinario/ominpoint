@@ -1,0 +1,41 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+from config.configBd import get_db
+from schemas.estoqueSchema import EstoqueBase
+from services.estoqueService import estoqueService
+
+router = APIRouter(prefix="/estoque", tags=["Estoque"])
+
+@router.post("/cadastrar")
+def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db)):
+    service = estoqueService(db)
+
+    try:
+        novo_produto = service.criar_produto(estoque=produto, usuario_id=1)
+
+        return {
+           "status": "sucesso",
+            "mensagem": "Produto cadastrado com sucesso",
+            "produto": {
+                "id": novo_produto.id,
+                "lote": novo_produto.lote,
+                "produto": novo_produto.produto,
+                "quantidade": novo_produto.quantidade,
+                "preco": novo_produto.preco
+            }
+        }
+
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@router.get("/listar")
+def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    service = estoqueService(db)
+
+    try:
+        lista_estoque = service.verificar_estoque(skip=skip, limit=limit)
+        return lista_estoque
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar o estoque")

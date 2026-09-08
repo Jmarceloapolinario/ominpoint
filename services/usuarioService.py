@@ -9,7 +9,7 @@ from repositorys import (
     ClienteRepository
 )
 
-class movimentacaoService:
+class usuarioService:
     def __init__(self, db: Session):
             self.db = db
             self.estoque_repo = EstoqueRepository(db)

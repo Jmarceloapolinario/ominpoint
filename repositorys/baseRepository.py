@@ -10,7 +10,7 @@ class BaseRepository:
 
     def create(self, **kwargs) -> Optional[Base]:
         try:
-            instance = self.mode(**kwargs)
+            instance = self.model(**kwargs)
             self.db.add(instance)
             self.db.commit()
             self.db.refresh(instance)
