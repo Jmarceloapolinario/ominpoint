@@ -29,3 +29,11 @@ def novo_usuario(usuario: UsuarioBase, db = Depends(get_db)):
             raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e)) 
+@router.get("/listar")
+def listar_usuarios(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+     service = usuarioService(db)
+     try:
+        listar_usuarios = service.get_all(skip=skip, limit=limit)
+        return listar_usuarios
+     except Exception as e:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar o usuarios")

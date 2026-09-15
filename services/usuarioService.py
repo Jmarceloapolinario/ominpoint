@@ -17,6 +17,10 @@ class usuarioService:
             self.usuario_repo = UsuarioRepository(db)
             self.cliente_repo = ClienteRepository(db)
 
+
+
+    def get_all(self, skip: int = 0, limit: int = 100):
+          return self.usuario_repo.get_all(skip=skip,limit=limit)
     def get_by_login(self, login:str):
           return self.usuario_repo.get_by_login(login)
     def get_by_tipo(self, tipo:str):
