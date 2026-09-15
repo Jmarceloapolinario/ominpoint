@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 # Importando os controllers (routers) que você criou
 # (Ajuste os nomes dos arquivos caso tenha salvado diferente)
-from controllers import estoqueController, pdvController
+from controllers import estoqueController, pdvController, usuarioController
 
 app = FastAPI(
     title="API do PDV",
@@ -24,14 +24,6 @@ app.add_middleware(
 # Conectando as suas rotas na aplicação principal
 app.include_router(estoqueController.router)
 app.include_router(pdvController.router)
+app.include_router(usuarioController.router)
 # app.include_router(cliente_controller.router) # Descomente quando criar o de clientes!
 
-@app.get("/")
-def raiz():
-    """
-    Rota de boas-vindas apenas para testar se o servidor está no ar.
-    """
-    return {
-        "mensagem": "API do PDV está online!", 
-        "documentacao": "Acesse /docs para ver e testar todas as rotas no Swagger."
-    }

@@ -39,3 +39,30 @@ def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
         return lista_estoque
     except Exception as e:
         raise HTTPException(status_code=500, detail="Erro interno ao buscar o estoque")
+
+@router.put("/alterar/{lote}")
+def update_estoque(lote:str , produto: EstoqueBase, db: Session = Depends(get_db)):
+     service = estoqueService(db)
+     try:
+         novo_estoque = service.update_estoque(lote,produto)
+         return novo_estoque
+     except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+     except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+@router.delete("/deletar/{lote}")
+def delete_estoque(lote:str, db: Session = Depends(get_db)):
+     service = estoqueService(db)
+
+     try:
+         delete = service.delete_estoque(lote)
+         if(delete):
+            return{
+                "status": "Sucesso",
+                "mensagem": "Produto deletado com sucesso"
+            }
+     except ValueError as e:
+             raise HTTPException(status_code=400, detail=str(e))
+     except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+     

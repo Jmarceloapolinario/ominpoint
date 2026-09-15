@@ -8,6 +8,9 @@ class UsuarioRepository(BaseRepository):
     def __init__(self, db: Session):
         super().__init__(db, Usuario)
 
+    def get_all(self, skip = 0, limit = 100):
+            return super().get_all(skip, limit)
+
     def get_by_login(self, login:str) -> Optional[Usuario]:
         return self.db.query(Usuario).filter(Usuario.login == login).first()
 
