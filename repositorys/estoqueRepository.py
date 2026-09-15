@@ -2,6 +2,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from models import Estoque
+from sqlalchemy.exc import SQLAlchemyError
 from repositorys.baseRepository import BaseRepository
 
 
@@ -15,6 +16,7 @@ class EstoqueRepository(BaseRepository):
 
     def get_by_barra(self, codigoBarra:str) -> Optional[Estoque]:
         return self.db.query(Estoque).filter(Estoque.codigoBarra == codigoBarra).first()
+
 
     def get_by_lote(self, lote:str) -> Optional[Estoque]:
             return self.db.query(Estoque).filter(Estoque.lote == lote).first()
@@ -58,3 +60,30 @@ class EstoqueRepository(BaseRepository):
         except IntegrityError as e:
             self.db.rollback()
             raise ValueError(f"Erro ao criar Estoque: {str(e)}")
+    def update_estoque(self, lote:str, **kwargs) -> Optional[Base]:
+        try:
+            instance = self.get_by_lote(lote)
+            if not instance:
+                 return None
+
+            for key, value in kwargs.items():
+                 if hasattr(instance,key):
+                      setattr(instance,key,value)
+            self.db.commit()
+            self.db.refresh(instance)
+            return instance
+        except SQLAlchemyError as e:
+             raise e
+    def delete_estoque(self, lote:str):
+         try:
+              instance = self.get_by_lote(lote)
+              if not instance:
+                   return False
+
+              self.db.delete(instance)
+              self.db.commit()
+              return True
+         except SQLAlchemyError as e:
+              raise e
+              
+    

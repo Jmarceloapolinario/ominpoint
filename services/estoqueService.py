@@ -54,5 +54,11 @@ class estoqueService:
     
     def update_quantidade(self, lote:str, quantidade: str):
         return self.estoque_repo.update_quantidade(lote, quantidade)
+    def update_estoque(self, lote:str, estoque: estoqueSchema ):
+
+        novo_estoque = estoque.dict(exclude_unset=True)
+        return self.estoque_repo.update_estoque(lote, **novo_estoque)
+    def delete_estoque(self, lote:str):
+        return self.estoque_repo.delete_estoque(lote)
     
 
