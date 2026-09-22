@@ -7,11 +7,11 @@ from services.estoqueService import estoqueService
 router = APIRouter(prefix="/estoque", tags=["Estoque"])
 
 @router.post("/cadastrar")
-def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db)):
+def cadastrar_produto(produto: EstoqueBase, usuario_id: int , db: Session = Depends(get_db)):
     service = estoqueService(db)
 
     try:
-        novo_produto = service.criar_produto(estoque=produto, usuario_id=1)
+        novo_produto = service.criar_produto(estoque=produto, usuario_id=usuario_id)
 
         return {
            "status": "sucesso",
@@ -21,7 +21,8 @@ def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db)):
                 "lote": novo_produto.lote,
                 "produto": novo_produto.produto,
                 "quantidade": novo_produto.quantidade,
-                "preco": novo_produto.preco
+                "preco": novo_produto.preco,
+                "usuario_id": usuario_id
             }
         }
 
