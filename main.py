@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 # Importando os controllers (routers) que você criou
 # (Ajuste os nomes dos arquivos caso tenha salvado diferente)
-from controllers import estoqueController, pdvController, usuarioController
+from controllers import estoqueController, pdvController, usuarioController,clientesController
 
 app = FastAPI(
     title="API do PDV",
@@ -25,5 +25,6 @@ app.add_middleware(
 app.include_router(estoqueController.router)
 app.include_router(pdvController.router)
 app.include_router(usuarioController.router)
+app.include_router(clientesController.router)
 # app.include_router(cliente_controller.router) # Descomente quando criar o de clientes!
 

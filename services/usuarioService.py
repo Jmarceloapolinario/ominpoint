@@ -42,6 +42,5 @@ class usuarioService:
                 self.db.commit()
                 return novo_usuario
           except Exception as e:
-                self.db.rollback()
-                return ValueError(f"Erro: {str(e)}")
+            raise ValueError(f"Erro: {str(e)}")
                  

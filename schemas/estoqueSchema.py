@@ -8,6 +8,7 @@ class EstoqueBase(BaseModel):
     preco: float
     codigoBarra: str = Field(..., min_length=3, max_length=100)
     validade: datetime
+    
 
 class EstoqueCreate(EstoqueBase):
     pass

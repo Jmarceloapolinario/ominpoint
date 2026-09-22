@@ -35,5 +35,5 @@ class clienteService:
                 return novo_cliente
           except Exception as e:
                 self.db.rollback()
-                return ValueError(f"Erro: {str(e)}")
+                raise ValueError(f"Erro: {str(e)}")
                  

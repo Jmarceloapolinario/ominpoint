@@ -13,7 +13,7 @@ class ClienteCreate(ClienteBase):
 
 class ClienteResponse(ClienteBase):
     id: int
-    dataCriacao = Optional[datetime] = None
+    dataCriacao: Optional[datetime] = None
 
     class Config:
         from_attributes = True

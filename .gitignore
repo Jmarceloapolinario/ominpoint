@@ -1,0 +1,12 @@
+# Ambiente virtual
+.venv/
+venv/
+
+# Cache do Python
+__pycache__/
+*.pyc
+
+# Arquivos de ambiente e sensíveis
+
+
+# Bancos de dados locais (se aplicável)
