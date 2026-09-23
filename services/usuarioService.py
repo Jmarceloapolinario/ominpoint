@@ -43,4 +43,11 @@ class usuarioService:
                 return novo_usuario
           except Exception as e:
             raise ValueError(f"Erro: {str(e)}")
+
+    def alterar_usuario(self, id:int, usuario: usuarioSchema):
+          novo_usuario = usuario.dict(exclude_unset=True)
+          return self.usuario_repo.update_usuario(id, **novo_usuario)
+    def delete_usuario(self, id: int):
+          return self.usuario_repo.delete_usuario(id)
+    
                  

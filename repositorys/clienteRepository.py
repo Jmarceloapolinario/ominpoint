@@ -1,12 +1,15 @@
 from typing import Optional, List
 from sqlalchemy.orm import Session
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from models import Cliente
 from repositorys.baseRepository import BaseRepository
 
 class ClienteRepository(BaseRepository):
     def __init__(self, db: Session):
         super().__init__(db, Cliente)
+
+    def get_all(self, skip = 0, limit = 100):
+        return super().get_all(skip, limit)
 
     def get_by_nome(self, nome:str) -> Optional[Cliente]:
         return self.db.query(Cliente).filter(Cliente.nome == nome).first()
@@ -24,7 +27,32 @@ class ClienteRepository(BaseRepository):
         except IntegrityError as e:
             self.db.rollback()
             raise ValueError(f"Erro ao criar cliente: {str(e)}")
-
+    def update_cliente(self, id:int , **kwargs ) -> Optional[Cliente]:
+        try:
+            instance = self.get_by_id(id)
+            if not instance:
+                return None
+            for key, value in kwargs.items():
+                if hasattr(instance,key):
+                    setattr(instance,key,value)
+            self.db.commit()
+            self.db.refresh(instance)
+            return instance
+        except SQLAlchemyError as e:
+                    self.db.rollback()
+                    raise e
+    def delete_cliente(self, id:int) -> bool:
+        try:
+            instance = self.get_by_id(id)
+            if not instance:
+                return False
+            self.db.delete(instance)
+            self.db.commit()
+            return True
+        except SQLAlchemyError as e:
+                    self.db.rollback()
+                    raise e
+             
     
         
 

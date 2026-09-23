@@ -28,3 +28,38 @@ def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db)):
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+    
+@router.get("/listar")
+def listar_clientes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+     service = clienteService(db)
+     try:
+        listar_clientes = service.get_all(skip=skip, limit=limit)
+        return listar_clientes
+     except Exception as e:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar os clientes")
+     
+@router.put("/alterar/{id}")
+def alterar_cliente(id: int , cliente: ClienteBase ,db: Session = Depends(get_db)):
+    service = clienteService(db)
+    try:
+        novo_cliente = service.alterar_cliente(id,cliente)
+        return novo_cliente
+    except ValueError as e:
+            raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+@router.delete("/delete/{id}")
+def delete_cliente(id: int, db: Session = Depends(get_db)):
+    service = clienteService(db)
+    try:
+        delete = service.delete_cliente(id)
+        if(delete):
+            return{
+                "status": "Sucesso",
+                "mensagem": "Cliente deletado com sucesso"
+            }
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
