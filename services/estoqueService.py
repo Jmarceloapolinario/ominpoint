@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 from schemas import estoqueSchema
+from typing import Optional
 # Importando seus repositórios
 from repositorys import (
     EstoqueRepository, 
@@ -32,7 +33,7 @@ class estoqueService:
                 self.movimentacao_repo.create(
                     estoque_id=novo_estoque.id,
                     tipo="ENTRADA_INICIAL",
-                    quantidade=estoque.quantidade,
+                    observacao = "ADICIONA UM NOVO PRODUTO",
                     dataHora=datetime.now(),
                     usuario_id=usuario_id
                 )
@@ -56,7 +57,21 @@ class estoqueService:
         return self.estoque_repo.update_quantidade(lote, quantidade)
     def update_estoque(self, lote:str, estoque: estoqueSchema ):
 
+        estoque_id = self.estoque_repo.get_by_lote(lote)
+
+        if not estoque_id:
+            raise Exception("Estoque não encontrado para este lote.")
+    
         novo_estoque = estoque.dict(exclude_unset=True)
+        
+        self.movimentacao_repo.create(
+                        estoque_id=estoque_id.id,
+                        tipo="ATUALIZAÇÃO",
+                        observacao = "ATUALIZA UM PRODUTO",
+                        dataHora=datetime.now()
+                        
+                    )
+        novo_estoque.pop("lote", None)
         return self.estoque_repo.update_estoque(lote, **novo_estoque)
     def delete_estoque(self, lote:str):
         return self.estoque_repo.delete_estoque(lote)

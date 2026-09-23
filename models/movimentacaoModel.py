@@ -12,7 +12,6 @@ class Movimentacao(Base):
     usuario_id = Column(Integer, ForeignKey("usuario.id"))
     
     tipo = Column("tipo", String, nullable=True)
-    quantidade = Column("quantidade", Integer, nullable=True)
     dataHora = Column("data_hora", DateTime, nullable=True)
     observacao = Column("observacao", String, nullable=True)
 

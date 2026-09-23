@@ -3,7 +3,6 @@ from datetime import datetime
 
 class MovimentacaoBase(BaseModel):
     tipo: str = Field(..., min_length=3, max_length=100)
-    quantidade: int
     dataHora: datetime
     observacao: str = Field(..., min_length=3, max_length=100)
 

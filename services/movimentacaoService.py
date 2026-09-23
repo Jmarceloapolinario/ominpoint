@@ -15,6 +15,11 @@ class movimentacaoService:
             self.movimentacao_repo = MovimentacaoRepository(db)
             self.cliente_repo = ClienteRepository(db)
 
+
+
+    def get_all(self, skip: int = 0, limit: int = 100):
+                return self.movimentacao_repo.get_all(skip=skip,limit=limit)
+    
     def get_by_tipo(self, tipo:str):
           return self.movimentacao_repo.get_by_tipo(tipo)
 
@@ -40,5 +45,11 @@ class movimentacaoService:
           except Exception as e:
                self.db.rollback()
                raise ValueError(f"Erro ao enviar: {str(e)}")
+    def alterar_movimentacao(self, id:int, movimentacao: movimentacaoSchema):
+          novo_movimentacao = movimentacao.dict(exclude_unset=True)
+          return self.movimentacao_repo.update_movimentacao(id, **novo_movimentacao)
+    def delete_movimentacao(self, id: int):
+          return self.movimentacao_repo.delete_movimentacao(id)
+    
 
           
