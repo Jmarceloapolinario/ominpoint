@@ -42,7 +42,6 @@ class PdvService:
                 self.movimentacao_repo.create(
                     estoque_id=estoque_atual.id,
                     tipo="SAIDA_VENDA",
-                    quantidade=qtd_vendida,
                     dataHora=datetime.now(),
                     usuario_id=usuario_id
                 )
