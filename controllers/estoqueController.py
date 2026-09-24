@@ -41,6 +41,15 @@ def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
     except Exception as e:
         raise HTTPException(status_code=500, detail="Erro interno ao buscar o estoque")
 
+@router.get("/listar/{lote}")
+def listar_by_lote(lote:str , db: Session = Depends(get_db)):
+    service = estoqueService(db)
+    try:
+        lista = service.get_by_lote(lote)
+        return lista
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar o estoque")
+
 @router.put("/alterar/{lote}")
 def update_estoque(lote:str , produto: EstoqueBase, db: Session = Depends(get_db)):
      service = estoqueService(db)
