@@ -2,12 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from config.configBd import get_db
 from schemas.vendasSchema import VendaRequestSchema
+import models
+from config import security
 from services.PdvService import PdvService
 
 router = APIRouter(prefix="/pdv", tags=["PDV"])
 
 @router.post("/venda")
-def realizar_venda(venda: VendaRequestSchema, db: Session = Depends(get_db)):
+def realizar_venda(venda: VendaRequestSchema, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
 
     service = PdvService(db)
 
@@ -18,7 +20,7 @@ def realizar_venda(venda: VendaRequestSchema, db: Session = Depends(get_db)):
         ]
 
         resultado = service.realizar_venda(
-            usuario_id=venda.usuario_id,
+            usuario_id=current_user.id,
             itens_venda=itens_dict
         )
         return resultado

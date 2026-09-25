@@ -1,13 +1,15 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from config.configBd import get_db
+import models
+from config import security
 from schemas.movimentacaoSchema import MovimentacaoBase
 from services.movimentacaoService import movimentacaoService
 
 router = APIRouter(prefix="/movimentacao", tags=["Movimentações"])
 
 @router.get("/listar")
-def listar_movimentacoes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def listar_movimentacoes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
      service = movimentacaoService(db)
      try:
         listar_movimentacoes = service.get_all(skip=skip, limit=limit)
@@ -16,19 +18,19 @@ def listar_movimentacoes(skip: int = 0, limit: int = 100, db: Session = Depends(
         raise HTTPException(status_code=500, detail="Erro interno ao buscar os movimentacoes")
      
 @router.get("/listar/{tipo}")
-def listar_tipo(tipo: str , db: Session = Depends(get_db)):
+def listar_tipo(tipo: str , db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     service = movimentacaoService(db)
     try:
         usuarios = service.get_by_tipo(tipo=tipo)
         if not usuarios:
-            raise HTTPException(status_code=404, detail="Usuario nao encotrado")
+            raise HTTPException(status_code=404, detail="Movimentção nao encotrada")
         else:
             return usuarios
     except Exception as e:
-        raise HTTPException(status_code=500, detail="Erro interno ao buscar o usuario")
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar a movimentação")
     
 @router.put("/alterar/{id}")
-def alterar_movimentacao(id: int , movimentacao: MovimentacaoBase ,db: Session = Depends(get_db)):
+def alterar_movimentacao(id: int , movimentacao: MovimentacaoBase ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     service = movimentacaoService(db)
     try:
         novo_movimentacao = service.alterar_movimentacao(id,movimentacao)
@@ -39,7 +41,7 @@ def alterar_movimentacao(id: int , movimentacao: MovimentacaoBase ,db: Session =
         raise HTTPException(status_code=500, detail=str(e))
     
 @router.delete("/delete/{id}")
-def delete_movimentacao(id: int, db: Session = Depends(get_db)):
+def delete_movimentacao(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     service = movimentacaoService(db)
     try:
         delete = service.delete_movimentacao(id)

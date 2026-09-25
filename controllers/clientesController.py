@@ -2,12 +2,14 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from config.configBd import get_db
 from schemas.clienteSchema import ClienteBase
+import models
+from config import security
 from services.clienteService import clienteService
 
 router = APIRouter(prefix="/clientes", tags=["Clientes"])
 
 @router.post("/cadastro")
-def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db)):
+def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     service = clienteService(db)
     try:
         novo_cliente = service.create_cliente(cliente=cliente)
@@ -15,7 +17,7 @@ def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db)):
         return {
             "status": "sucesso",
             "mensagem": "Cliente cadastrado com sucesso",
-            "produto": {
+            "cliente": {
                 "id": novo_cliente.id,
                 "nome": novo_cliente.nome,
                 "endereco": novo_cliente.endereco,
@@ -30,7 +32,7 @@ def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=str(e))
     
 @router.get("/listar")
-def listar_clientes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+def listar_clientes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
      service = clienteService(db)
      try:
         listar_clientes = service.get_all(skip=skip, limit=limit)
@@ -39,7 +41,7 @@ def listar_clientes(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
         raise HTTPException(status_code=500, detail="Erro interno ao buscar os clientes")
      
 @router.put("/alterar/{id}")
-def alterar_cliente(id: int , cliente: ClienteBase ,db: Session = Depends(get_db)):
+def alterar_cliente(id: int , cliente: ClienteBase ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     service = clienteService(db)
     try:
         novo_cliente = service.alterar_cliente(id,cliente)
@@ -50,7 +52,7 @@ def alterar_cliente(id: int , cliente: ClienteBase ,db: Session = Depends(get_db
         raise HTTPException(status_code=500, detail=str(e))
     
 @router.delete("/delete/{id}")
-def delete_cliente(id: int, db: Session = Depends(get_db)):
+def delete_cliente(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     service = clienteService(db)
     try:
         delete = service.delete_cliente(id)

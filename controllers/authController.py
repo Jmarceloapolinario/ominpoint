@@ -1,0 +1,63 @@
+from datetime import datetime
+from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.orm import Session
+import models
+from schemas import usuarioSchema, tokenSchema
+from config import security
+from config.configBd import get_db
+
+router = APIRouter(prefix="/auth", tags=["Autenticação"])
+
+
+@router.post("/register", response_model=usuarioSchema.UsuarioResponse)
+def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db)):
+  # Verifica se o login já existe
+  existing_user = (
+      db.query(models.Usuario)
+      .filter(models.Usuario.login == user.login)
+      .first()
+  )
+  if existing_user:
+    raise HTTPException(status_code=400, detail="Este login já está em uso")
+
+  # Gera o hash da senha
+  hashed_password = security.get_password_hash(user.senha)
+
+  new_user = models.Usuario(
+      nome=user.nome,
+      tipo=user.tipo,
+      login=user.login,
+      senha=hashed_password,  # Salva o hash, nunca a senha pura
+      email=user.email,
+      dataCriacao=datetime.utcnow(),
+  )
+
+  db.add(new_user)
+  db.commit()
+  db.refresh(new_user)
+  return new_user
+
+
+@router.post("/login", response_model=tokenSchema.Token)
+def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
+  # O OAuth2PasswordRequestForm envia o dado digitado no campo 'username' (que mapeamos para o 'login' do seu sistema)
+  user = (
+      db.query(models.Usuario)
+      .filter(models.Usuario.login == form_data.username)
+      .first()
+  )
+
+  if not user or not security.verify_password(form_data.password, user.senha):
+    raise HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Login ou senha incorretos",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+  # Gera o token guardando o login no subject ("sub")
+  access_token = security.create_access_token(data={"sub": user.login})
+  return {"access_token": access_token, "token_type": "bearer"}

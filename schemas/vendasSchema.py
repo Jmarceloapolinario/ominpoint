@@ -6,5 +6,4 @@ class ItemVendaSchema(BaseModel):
     quantidade: int
 
 class VendaRequestSchema(BaseModel):
-    usuario_id: int
     itens: List[ItemVendaSchema]

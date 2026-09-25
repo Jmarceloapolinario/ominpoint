@@ -7,6 +7,6 @@ __pycache__/
 *.pyc
 
 # Arquivos de ambiente e sensíveis
-
+.env
 
 # Bancos de dados locais (se aplicável)

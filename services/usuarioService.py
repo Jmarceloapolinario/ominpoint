@@ -1,6 +1,7 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 from schemas import usuarioSchema
+from config import security
 # Importando seus repositórios
 from repositorys import (
     EstoqueRepository, 
@@ -30,12 +31,14 @@ class usuarioService:
 
     def create_usuario(self, usuario: usuarioSchema ):
           try:
+
+                senha_criptografada = security.get_password_hash(usuario.senha)
                 novo_usuario = self.usuario_repo.create_usuario(
                       nome=usuario.nome,
                       tipo=usuario.tipo,
                       email=usuario.email,
                       login=usuario.login,
-                      senha=usuario.senha,
+                      senha=senha_criptografada,
                       dataCriacao=datetime.now()
                 )
 
@@ -46,6 +49,10 @@ class usuarioService:
 
     def alterar_usuario(self, id:int, usuario: usuarioSchema):
           novo_usuario = usuario.dict(exclude_unset=True)
+          if "senha" in novo_usuario and novo_usuario["senha"]:
+            novo_usuario["senha"] = security.get_password_hash(
+            novo_usuario["senha"]
+      )
           return self.usuario_repo.update_usuario(id, **novo_usuario)
     def delete_usuario(self, id: int):
           return self.usuario_repo.delete_usuario(id)
