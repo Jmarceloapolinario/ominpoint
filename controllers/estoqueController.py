@@ -24,7 +24,7 @@ def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db), curre
                 "produto": novo_produto.produto,
                 "quantidade": novo_produto.quantidade,
                 "preco": novo_produto.preco,
-                "usuario_id": usuario_id
+                "usuario_id": current_user.id
             }
         }
 
