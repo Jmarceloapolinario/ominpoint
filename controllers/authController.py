@@ -11,7 +11,10 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 
 @router.post("/register", response_model=usuarioSchema.UsuarioResponse)
-def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db)):
+def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
+  if current_user.tipo != "admin":
+    raise HTTPException(status_code=401, detail="Usuario não autorizado")
+
   # Verifica se o login já existe
   existing_user = (
       db.query(models.Usuario)
@@ -44,7 +47,6 @@ def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
-  # O OAuth2PasswordRequestForm envia o dado digitado no campo 'username' (que mapeamos para o 'login' do seu sistema)
   user = (
       db.query(models.Usuario)
       .filter(models.Usuario.login == form_data.username)
@@ -58,6 +60,6 @@ def login(
         headers={"WWW-Authenticate": "Bearer"},
     )
 
-  # Gera o token guardando o login no subject ("sub")
+  
   access_token = security.create_access_token(data={"sub": user.login})
   return {"access_token": access_token, "token_type": "bearer"}

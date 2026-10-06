@@ -10,10 +10,10 @@ router = APIRouter(prefix="/estoque", tags=["Estoque"])
 
 @router.post("/cadastrar")
 def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-    service = estoqueService(db)
+    service = estoqueService(db, current_user.id)
 
     try:
-        novo_produto = service.criar_produto(estoque=produto, usuario_id=current_user.id)
+        novo_produto = service.criar_produto(estoque=produto)
 
         return {
            "status": "sucesso",
@@ -35,7 +35,7 @@ def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db), curre
 
 @router.get("/listar")
 def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-    service = estoqueService(db)
+    service = estoqueService(db, current_user.id)
 
     try:
         lista_estoque = service.verificar_estoque(skip=skip, limit=limit)
@@ -45,7 +45,7 @@ def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
 
 @router.get("/listar/{lote}")
 def listar_by_lote(lote:str , db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-    service = estoqueService(db)
+    service = estoqueService(db, current_user.id)
     try:
         lista = service.get_by_lote(lote)
         return lista
@@ -54,7 +54,7 @@ def listar_by_lote(lote:str , db: Session = Depends(get_db),current_user: models
 
 @router.put("/alterar/{lote}")
 def update_estoque(lote:str , produto: EstoqueBase, db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-     service = estoqueService(db)
+     service = estoqueService(db, current_user.id)
      try:
          novo_estoque = service.update_estoque(lote,produto)
          return novo_estoque
@@ -64,7 +64,7 @@ def update_estoque(lote:str , produto: EstoqueBase, db: Session = Depends(get_db
         raise HTTPException(status_code=500, detail=str(e))
 @router.delete("/deletar/{lote}")
 def delete_estoque(lote:str, db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-     service = estoqueService(db)
+     service = estoqueService(db, current_user.id)
 
      try:
          delete = service.delete_estoque(lote)

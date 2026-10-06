@@ -11,6 +11,8 @@ router = APIRouter(prefix="/usuario", tags=["Usuario"])
 
 @router.get("/listar")
 def listar_usuarios(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
+     if current_user.tipo != "admin":
+        raise HTTPException(status_code=401, detail="Usuario não autorizado")
      service = usuarioService(db)
      try:
         listar_usuarios = service.get_all(skip=skip, limit=limit)
@@ -20,6 +22,8 @@ def listar_usuarios(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
 
 @router.get("/listar/{tipo}")
 def listar_tipo(tipo: str , db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
+    if current_user.tipo != "admin":
+        raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = usuarioService(db)
     try:
         usuarios = service.get_by_tipo(tipo=tipo)
@@ -31,6 +35,8 @@ def listar_tipo(tipo: str , db: Session = Depends(get_db), current_user: models.
         raise HTTPException(status_code=500, detail="Erro interno ao buscar o usuario")
 @router.put("/alterar/{id}")
 def alterar_usuario(id: int , usuario: UsuarioBase ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
+    if current_user.tipo != "admin":
+        raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = usuarioService(db)
     try:
         novo_usuario = service.alterar_usuario(id,usuario)
@@ -41,6 +47,8 @@ def alterar_usuario(id: int , usuario: UsuarioBase ,db: Session = Depends(get_db
         raise HTTPException(status_code=500, detail=str(e))
 @router.delete("/delete/{id}")
 def delete_usuario(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
+    if current_user.tipo != "admin":
+        raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = usuarioService(db)
     try:
         delete = service.delete_usuario(id)

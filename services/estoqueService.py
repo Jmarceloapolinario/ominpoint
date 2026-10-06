@@ -10,16 +10,18 @@ from repositorys import (
 )
 
 class estoqueService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, usuario_id: int):
         self.db = db
-        self.estoque_repo = EstoqueRepository(db)
+        self.usuario_id = usuario_id
+        self.estoque_repo = EstoqueRepository(db, usuario_id=usuario_id)
         self.movimentacao_repo = MovimentacaoRepository(db)
         self.cliente_repo = ClienteRepository(db)
+
 
     def verificar_estoque(self, skip: int = 0, limit: int = 100):
         return self.estoque_repo.get_all(skip=skip,limit=limit)
 
-    def criar_produto(self, estoque: estoqueSchema, usuario_id: int):
+    def criar_produto(self, estoque: estoqueSchema):
         try:
             novo_estoque = self.estoque_repo.create_Estoque(
                 lote=estoque.lote,
@@ -35,7 +37,7 @@ class estoqueService:
                     tipo="ENTRADA_INICIAL",
                     observacao = "ADICIONA UM NOVO PRODUTO",
                     dataHora=datetime.now(),
-                    usuario_id=usuario_id
+                    usuario_id=self.usuario_id
                 )
 
             self.db.commit()
@@ -68,7 +70,8 @@ class estoqueService:
                         estoque_id=estoque_id.id,
                         tipo="ATUALIZAÇÃO",
                         observacao = "ATUALIZA UM PRODUTO",
-                        dataHora=datetime.now()
+                        dataHora=datetime.now(),
+                        usuario_id=self.usuario_id
                         
                     )
         novo_estoque.pop("lote", None)

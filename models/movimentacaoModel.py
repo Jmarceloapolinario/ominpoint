@@ -7,7 +7,7 @@ class Movimentacao(Base):
 
     id = Column("id", Integer, primary_key=True, autoincrement=True)
     
-    # ADICIONADO: As chaves estrangeiras para ligar com as outras tabelas
+
     estoque_id = Column(Integer, ForeignKey("estoque.id"))
     usuario_id = Column(Integer, ForeignKey("usuario.id"))
     
