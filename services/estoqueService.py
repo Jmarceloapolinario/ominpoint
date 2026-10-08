@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 from schemas import estoqueSchema
 from typing import Optional
-# Importando seus repositórios
+
 from repositorys import (
     EstoqueRepository, 
     MovimentacaoRepository, 
@@ -24,12 +24,10 @@ class estoqueService:
     def criar_produto(self, estoque: estoqueSchema):
         try:
             novo_estoque = self.estoque_repo.create_Estoque(
-                lote=estoque.lote,
                 quantidade=estoque.quantidade,
                 produto=estoque.produto,
                 preco=estoque.preco,
-                codigoBarra=estoque.codigoBarra,
-                validade=estoque.validade
+                codigoBarra=estoque.codigoBarra
             )
             if estoque.quantidade > 0:
                 self.movimentacao_repo.create(
@@ -49,20 +47,17 @@ class estoqueService:
     def get_by_barra(self, codigoBarra:str):
         return self.estoque_repo.get_by_barra(codigoBarra)
 
-    def get_by_lote(self, lote:str):
-        return self.estoque_repo.get_by_lote(lote)
-
-    def exists_by_lote(self, lote:str):
-            return self.estoque_repo.exists_by_lote(lote)
+    def exists_by_barra(self, barra:str):
+            return self.estoque_repo.exists_by_barra(barra)
     
-    def update_quantidade(self, lote:str, quantidade: str):
-        return self.estoque_repo.update_quantidade(lote, quantidade)
-    def update_estoque(self, lote:str, estoque: estoqueSchema ):
+    def update_quantidade(self, barra:str, quantidade: str):
+        return self.estoque_repo.update_quantidade(barra, quantidade)
+    def update_estoque(self, barra:str, estoque: estoqueSchema ):
 
-        estoque_id = self.estoque_repo.get_by_lote(lote)
+        estoque_id = self.estoque_repo.get_by_barra(barra)
 
         if not estoque_id:
-            raise Exception("Estoque não encontrado para este lote.")
+            raise Exception("Estoque não encontrado para este codigo de barra.")
     
         novo_estoque = estoque.dict(exclude_unset=True)
         
@@ -74,9 +69,9 @@ class estoqueService:
                         usuario_id=self.usuario_id
                         
                     )
-        novo_estoque.pop("lote", None)
-        return self.estoque_repo.update_estoque(lote, **novo_estoque)
-    def delete_estoque(self, lote:str):
-        return self.estoque_repo.delete_estoque(lote)
+        novo_estoque.pop("codigoBarra", None)
+        return self.estoque_repo.update_estoque(barra, **novo_estoque)
+    def delete_estoque(self, barra:str):
+        return self.estoque_repo.delete_estoque(barra)
     
 

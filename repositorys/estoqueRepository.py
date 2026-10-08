@@ -26,44 +26,39 @@ class EstoqueRepository(BaseRepository):
             .first()
         )
 
-    def get_by_lote(self, lote: str) -> Optional[Estoque]:
-        return (
-            self.db.query(Estoque)
-            .filter(Estoque.lote == lote, Estoque.usuario_id == self.usuario_id)
-            .first()
-        )
+    
 
-    def exists_by_lote(self, lote: str) -> bool:
-        if not lote:
+    def exists_by_barra(self, barra: str) -> bool:
+        if not barra:
             return False
         return (
             self.db.query(Estoque)
-            .filter(Estoque.lote == lote, Estoque.usuario_id == self.usuario_id)
+            .filter(Estoque.barra == barra, Estoque.usuario_id == self.usuario_id)
             .first() is not None
         )
 
-    def update_quantidade(self, lote: str, quantidade: int) -> bool:
+    def update_quantidade(self, barra: str, quantidade: int) -> bool:
         try:
             linhas_afetadas = (
                 self.db.query(Estoque)
-                .filter(Estoque.lote == lote, Estoque.usuario_id == self.usuario_id)
+                .filter(Estoque.codigoBarra == barra, Estoque.usuario_id == self.usuario_id)
                 .update({"quantidade": quantidade})
             )
             self.db.commit()
             return linhas_afetadas > 0
         except Exception as e:
             self.db.rollback()
-            raise ValueError(f"Erro ao atualizar a quantidade do lote {lote}: {str(e)}")
+            raise ValueError(f"Erro ao atualizar a quantidade do produto com esse codigo de barra {barra}: {str(e)}")
 
     def create_Estoque(self, **kwargs) -> Optional[Estoque]:
         kwargs["usuario_id"] = self.usuario_id
         
-        lote = kwargs.get("lote")
+        barra = kwargs.get("codigoBarra")
         qtd_adicional = kwargs.get("quantidade", 1)
 
         try:
-            if lote and self.exists_by_lote(lote):
-                item_existente = self.get_by_lote(lote)
+            if barra and self.exists_by_barra(barra):
+                item_existente = self.get_by_barra(barra)
                 if item_existente:
                     item_existente.quantidade += qtd_adicional
                     self.db.commit()
@@ -78,9 +73,9 @@ class EstoqueRepository(BaseRepository):
             self.db.rollback()
             raise ValueError(f"Erro ao criar Estoque: {str(e)}")
 
-    def update_estoque(self, lote: str, **kwargs) -> Optional[Estoque]:
+    def update_estoque(self, barra: str, **kwargs) -> Optional[Estoque]:
         try:
-            instance = self.get_by_lote(lote)
+            instance = self.get_by_barra(barra)
             if not instance:
                 return None
 
@@ -95,9 +90,9 @@ class EstoqueRepository(BaseRepository):
             self.db.rollback()
             raise e
 
-    def delete_estoque(self, lote: str) -> bool:
+    def delete_estoque(self, barra: str) -> bool:
         try:
-            instance = self.get_by_lote(lote) 
+            instance = self.get_by_barra(barra) 
             if not instance:
                 return False
 

@@ -12,7 +12,7 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 @router.post("/register", response_model=usuarioSchema.UsuarioResponse)
 def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-  if current_user.tipo != "admin":
+  if current_user.tipo != "admin" and "empresa":
     raise HTTPException(status_code=401, detail="Usuario não autorizado")
 
   # Verifica se o login já existe

@@ -2,7 +2,7 @@ from pydantic import BaseModel
 from typing import List
 
 class ItemVendaSchema(BaseModel):
-    lote: str
+    codigoBarra: str
     quantidade: int
 
 class VendaRequestSchema(BaseModel):

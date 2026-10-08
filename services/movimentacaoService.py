@@ -3,7 +3,6 @@ from datetime import datetime
 from schemas import movimentacaoSchema
 # Importando seus repositórios
 from repositorys import (
-    EstoqueRepository, 
     MovimentacaoRepository, 
     ClienteRepository
 )
@@ -11,7 +10,6 @@ from repositorys import (
 class movimentacaoService:
     def __init__(self, db: Session):
             self.db = db
-            self.estoque_repo = EstoqueRepository(db)
             self.movimentacao_repo = MovimentacaoRepository(db)
             self.cliente_repo = ClienteRepository(db)
 

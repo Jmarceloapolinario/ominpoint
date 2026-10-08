@@ -3,6 +3,7 @@ from .clienteRepository import ClienteRepository
 from .estoqueRepository import EstoqueRepository
 from .movimentacaoRepository import MovimentacaoRepository
 from .usuarioRepository import UsuarioRepository
+from .caixaRepository import CaixaRepository
 
 
 __all__ = [
@@ -10,5 +11,6 @@ __all__ = [
     "ClienteRepository",
     "EstoqueRepository",
     "MovimentacaoRepository",
-    "UsuarioRepository"
+    "UsuarioRepository",
+    "CaixaRepository"
 ]

@@ -9,9 +9,10 @@ from repositorys import (
 )
 
 class PdvService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session,usuario_id:int):
         self.db = db
-        self.estoque_repo = EstoqueRepository(db)
+        self.usuario_id = usuario_id
+        self.estoque_repo = EstoqueRepository(db,usuario_id=usuario_id)
         self.movimentacao_repo = MovimentacaoRepository(db)
         self.cliente_repo = ClienteRepository(db)
 
@@ -23,22 +24,22 @@ class PdvService:
         try:
            
             for item in itens_venda:
-                lote = item.get('lote')
+                codigoBarra = item.get('codigoBarra')
                 qtd_vendida = item.get('quantidade')
 
                 if qtd_vendida <= 0:
-                    raise ValueError(f"Quantidade inválida para o lote {lote}.")
+                    raise ValueError(f"Quantidade inválida para o codigoBarra {codigoBarra}.")
 
-                # 1. Verifica o estoque atual
-                estoque_atual = self.estoque_repo.get_by_lote(lote)
+               
+                estoque_atual = self.estoque_repo.get_by_barra(codigoBarra)
                 if not estoque_atual or estoque_atual.quantidade < qtd_vendida:
-                    raise ValueError(f"Estoque insuficiente para o lote {lote}.")
+                    raise ValueError(f"Estoque insuficiente para o codigoBarra {codigoBarra}.")
 
-                # 2. Dá baixa no estoque (diminui a quantidade)
+                
                 nova_quantidade = estoque_atual.quantidade - qtd_vendida
-                self.estoque_repo.update_quantidade(lote, nova_quantidade)
+                self.estoque_repo.update_quantidade(codigoBarra, nova_quantidade)
 
-                # 3. Registra a movimentação de saída
+             
                 self.movimentacao_repo.create(
                     estoque_id=estoque_atual.id,
                     tipo="SAIDA_VENDA",
@@ -46,11 +47,11 @@ class PdvService:
                     usuario_id=usuario_id
                 )
 
-            # Se passar por todos os itens sem dar erro, confirma (commit) tudo de uma vez!
+        
             self.db.commit()
             return {"status": "sucesso", "mensagem": "Venda realizada com sucesso!"}
 
         except Exception as e:
-            # Se der erro em qualquer item, cancela tudo (rollback) para não dar baixa pela metade
+           
             self.db.rollback()
             raise ValueError(f"Erro ao processar venda: {str(e)}")   

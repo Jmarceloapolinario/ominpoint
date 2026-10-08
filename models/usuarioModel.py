@@ -16,3 +16,4 @@ class Usuario(Base):
 
     estoque = relationship("Estoque", back_populates="usuario")
     movimentacao = relationship("Movimentacao", back_populates="usuario")
+    caixa = relationship("Caixa", back_populates="usuario")

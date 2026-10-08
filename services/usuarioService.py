@@ -13,7 +13,6 @@ from repositorys import (
 class usuarioService:
     def __init__(self, db: Session):
             self.db = db
-            self.estoque_repo = EstoqueRepository(db)
             self.movimentacao_repo = MovimentacaoRepository(db)
             self.usuario_repo = UsuarioRepository(db)
             self.cliente_repo = ClienteRepository(db)

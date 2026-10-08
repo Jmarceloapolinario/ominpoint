@@ -15,7 +15,7 @@ from alembic import context
 from config.configBd import Base
 
 # Importa TODOS os models explicitamente
-from models import Usuario, Cliente, Estoque, Movimentacao
+from models import Usuario, Cliente, Estoque, Movimentacao,Caixa
 
 # Config do Alembic
 config = context.config

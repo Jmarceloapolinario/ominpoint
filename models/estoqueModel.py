@@ -10,8 +10,6 @@ class Estoque(Base):
     quantidade = Column("quantidade", Integer, nullable=False, default=0)
     preco = Column("preco", Float, nullable=False)
     codigoBarra = Column("codigo_barra", String, nullable=True)
-    lote = Column("lote", String, nullable=True)
-    validade = Column("validade", Date, nullable=True)
     usuario_id = Column(Integer, ForeignKey("usuario.id"))
 
     usuario = relationship("Usuario", back_populates="estoque")
