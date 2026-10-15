@@ -14,8 +14,12 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
   if current_user.tipo != "admin" and "empresa":
     raise HTTPException(status_code=401, detail="Usuario não autorizado")
+  if current_user.tipo == "empresa":
+    if user.tipo == "admin":
+      raise HTTPException(status_code=401, detail="Usuario não autorizado")
 
-  # Verifica se o login já existe
+
+
   existing_user = (
       db.query(models.Usuario)
       .filter(models.Usuario.login == user.login)
@@ -24,7 +28,7 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
   if existing_user:
     raise HTTPException(status_code=400, detail="Este login já está em uso")
 
-  # Gera o hash da senha
+  
   hashed_password = security.get_password_hash(user.senha)
 
   new_user = models.Usuario(
