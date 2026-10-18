@@ -1,11 +1,10 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
-from schemas import estoqueSchema
-# Importando seus repositórios
+
+
 from repositorys import (
     EstoqueRepository, 
     MovimentacaoRepository, 
-    ClienteRepository
 )
 
 class PdvService:
@@ -13,10 +12,10 @@ class PdvService:
         self.db = db
         self.usuario_id = usuario_id
         self.estoque_repo = EstoqueRepository(db,usuario_id=usuario_id)
-        self.movimentacao_repo = MovimentacaoRepository(db)
-        self.cliente_repo = ClienteRepository(db)
+        self.movimentacao_repo = MovimentacaoRepository(db,usuario_id=usuario_id)
 
     def realizar_venda(self, usuario_id: int, itens_venda: list[dict]):
+        soma = 0
        
         if not itens_venda:
             raise ValueError("A venda precisa ter pelo menos um item.")
@@ -26,26 +25,31 @@ class PdvService:
             for item in itens_venda:
                 codigoBarra = item.get('codigoBarra')
                 qtd_vendida = item.get('quantidade')
+                
 
                 if qtd_vendida <= 0:
                     raise ValueError(f"Quantidade inválida para o codigoBarra {codigoBarra}.")
 
                
                 estoque_atual = self.estoque_repo.get_by_barra(codigoBarra)
+                if not estoque_atual:
+                    raise ValueError(f"Produto não encontrado para o codigoBarra {codigoBarra}.")
+               
                 if not estoque_atual or estoque_atual.quantidade < qtd_vendida:
                     raise ValueError(f"Estoque insuficiente para o codigoBarra {codigoBarra}.")
 
-                
+                soma += (estoque_atual.preco * qtd_vendida)
                 nova_quantidade = estoque_atual.quantidade - qtd_vendida
                 self.estoque_repo.update_quantidade(codigoBarra, nova_quantidade)
 
-             
-                self.movimentacao_repo.create(
-                    estoque_id=estoque_atual.id,
-                    tipo="SAIDA_VENDA",
-                    dataHora=datetime.now(),
-                    usuario_id=usuario_id
-                )
+
+            soma = int(soma * 100) / 100
+            self.movimentacao_repo.create(
+                valor = soma,
+                tipo="SAIDA_VENDA",
+                dataHora=datetime.now(),
+                usuario_id=usuario_id
+            )
 
         
             self.db.commit()

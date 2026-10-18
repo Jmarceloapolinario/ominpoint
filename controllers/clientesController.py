@@ -12,7 +12,7 @@ router = APIRouter(prefix="/clientes", tags=["Clientes"])
 def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and "empresa":
      raise HTTPException(status_code=401, detail="Usuario não autorizado")
-    service = clienteService(db)
+    service = clienteService(db,current_user.id)
     try:
         novo_cliente = service.create_cliente(cliente=cliente)
 
@@ -37,18 +37,29 @@ def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db), current_u
 def listar_clientes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
      if current_user.tipo != "admin" and "empresa":
         raise HTTPException(status_code=401, detail="Usuario não autorizado")
-     service = clienteService(db)
+     service = clienteService(db,current_user.id)
      try:
         listar_clientes = service.get_all(skip=skip, limit=limit)
         return listar_clientes
      except Exception as e:
         raise HTTPException(status_code=500, detail="Erro interno ao buscar os clientes")
+
+@router.get("/listar/{nome}")
+def listar_clientes_by_nome(nome:str ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
+     if current_user.tipo != "admin" and "empresa":
+        raise HTTPException(status_code=401, detail="Usuario não autorizado")
+     service = clienteService(db,current_user.id)
+     try:
+        listar_clientes_by_nome = service.get_by_nome(nome)
+        return listar_clientes_by_nome
+     except Exception as e:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar os clientes"+str(e))
      
 @router.put("/alterar/{id}")
 def alterar_cliente(id: int , cliente: ClienteBase ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and "empresa":
         raise HTTPException(status_code=401, detail="Usuario não autorizado")
-    service = clienteService(db)
+    service = clienteService(db,current_user.id)
     try:
         novo_cliente = service.alterar_cliente(id,cliente)
         return novo_cliente
@@ -61,7 +72,7 @@ def alterar_cliente(id: int , cliente: ClienteBase ,db: Session = Depends(get_db
 def delete_cliente(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and "empresa":
         raise HTTPException(status_code=401, detail="Usuario não autorizado")
-    service = clienteService(db)
+    service = clienteService(db,current_user.id)
     try:
         delete = service.delete_cliente(id)
         if(delete):

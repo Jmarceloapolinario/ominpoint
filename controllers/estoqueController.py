@@ -22,6 +22,7 @@ def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db), curre
             "mensagem": "Produto cadastrado com sucesso",
             "produto": {
                 "id": novo_produto.id,
+                "codigoBarra":novo_produto.codigoBarra,
                 "produto": novo_produto.produto,
                 "quantidade": novo_produto.quantidade,
                 "preco": novo_produto.preco,

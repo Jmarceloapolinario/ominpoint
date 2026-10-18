@@ -13,10 +13,7 @@ from repositorys import (
 class usuarioService:
     def __init__(self, db: Session):
             self.db = db
-            self.movimentacao_repo = MovimentacaoRepository(db)
             self.usuario_repo = UsuarioRepository(db)
-            self.cliente_repo = ClienteRepository(db)
-
 
 
     def get_all(self, skip: int = 0, limit: int = 100):

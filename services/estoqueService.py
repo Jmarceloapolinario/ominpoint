@@ -14,8 +14,6 @@ class estoqueService:
         self.db = db
         self.usuario_id = usuario_id
         self.estoque_repo = EstoqueRepository(db, usuario_id=usuario_id)
-        self.movimentacao_repo = MovimentacaoRepository(db)
-        self.cliente_repo = ClienteRepository(db)
 
 
     def verificar_estoque(self, skip: int = 0, limit: int = 100):
@@ -29,14 +27,6 @@ class estoqueService:
                 preco=estoque.preco,
                 codigoBarra=estoque.codigoBarra
             )
-            if estoque.quantidade > 0:
-                self.movimentacao_repo.create(
-                    estoque_id=novo_estoque.id,
-                    tipo="ENTRADA_INICIAL",
-                    observacao = "ADICIONA UM NOVO PRODUTO",
-                    dataHora=datetime.now(),
-                    usuario_id=self.usuario_id
-                )
 
             self.db.commit()
             return novo_estoque
@@ -61,14 +51,7 @@ class estoqueService:
     
         novo_estoque = estoque.dict(exclude_unset=True)
         
-        self.movimentacao_repo.create(
-                        estoque_id=estoque_id.id,
-                        tipo="ATUALIZAÇÃO",
-                        observacao = "ATUALIZA UM PRODUTO",
-                        dataHora=datetime.now(),
-                        usuario_id=self.usuario_id
-                        
-                    )
+        
         novo_estoque.pop("codigoBarra", None)
         return self.estoque_repo.update_estoque(barra, **novo_estoque)
     def delete_estoque(self, barra:str):

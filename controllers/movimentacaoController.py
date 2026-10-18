@@ -12,7 +12,7 @@ router = APIRouter(prefix="/movimentacao", tags=["Movimentações"])
 def listar_movimentacoes(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
      if current_user.tipo != "admin" and "empresa":
              raise HTTPException(status_code=401, detail="Usuario não autorizado")
-     service = movimentacaoService(db)
+     service = movimentacaoService(db,current_user.id)
      try:
         listar_movimentacoes = service.get_all(skip=skip, limit=limit)
         return listar_movimentacoes
@@ -23,7 +23,7 @@ def listar_movimentacoes(skip: int = 0, limit: int = 100, db: Session = Depends(
 def listar_tipo(tipo: str , db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
-    service = movimentacaoService(db)
+    service = movimentacaoService(db,current_user.id)
     try:
         usuarios = service.get_by_tipo(tipo=tipo)
         if not usuarios:
@@ -37,7 +37,7 @@ def listar_tipo(tipo: str , db: Session = Depends(get_db), current_user: models.
 def alterar_movimentacao(id: int , movimentacao: MovimentacaoBase ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
-    service = movimentacaoService(db)
+    service = movimentacaoService(db,current_user.id)
     try:
         novo_movimentacao = service.alterar_movimentacao(id,movimentacao)
         return novo_movimentacao
@@ -50,7 +50,7 @@ def alterar_movimentacao(id: int , movimentacao: MovimentacaoBase ,db: Session =
 def delete_movimentacao(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
-    service = movimentacaoService(db)
+    service = movimentacaoService(db,current_user.id)
     try:
         delete = service.delete_movimentacao(id)
         if(delete):

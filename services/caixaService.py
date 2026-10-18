@@ -14,11 +14,7 @@ from repositorys import (
 class caixaService:
     def __init__(self, db: Session, usuario_id: int):
             self.db = db
-            self.estoque_repo = EstoqueRepository(db,usuario_id=usuario_id)
             self.usuario_id = usuario_id
-            self.movimentacao_repo = MovimentacaoRepository(db)
-            self.usuario_repo = UsuarioRepository(db)
-            self.cliente_repo = ClienteRepository(db)
             self.caixa_repo = CaixaRepository(db, usuario_id=usuario_id)
 
 

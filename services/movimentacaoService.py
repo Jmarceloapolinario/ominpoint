@@ -8,10 +8,10 @@ from repositorys import (
 )
 
 class movimentacaoService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, usuario_id:int):
             self.db = db
-            self.movimentacao_repo = MovimentacaoRepository(db)
-            self.cliente_repo = ClienteRepository(db)
+            self.movimentacao_repo = MovimentacaoRepository(db,usuario_id=usuario_id)
+      
 
 
 

@@ -13,5 +13,5 @@ class Estoque(Base):
     usuario_id = Column(Integer, ForeignKey("usuario.id"))
 
     usuario = relationship("Usuario", back_populates="estoque")
-    movimentacao = relationship("Movimentacao", back_populates="estoque")
+
    

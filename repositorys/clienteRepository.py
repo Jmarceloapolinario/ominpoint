@@ -5,20 +5,33 @@ from models import Cliente
 from repositorys.baseRepository import BaseRepository
 
 class ClienteRepository(BaseRepository):
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, usuario_id:int):
         super().__init__(db, Cliente)
+        self.usuario_id = usuario_id
 
-    def get_all(self, skip = 0, limit = 100):
-        return super().get_all(skip, limit)
+    def get_all(self, skip = 0, limit = 100)-> List[Cliente]:
+        return ( 
+             self.db.query(self.model)
+             .filter(self.model.usuario_id == self.usuario_id)
+             .offset(skip)
+             .limit(limit)
+             .all())
 
     def get_by_nome(self, nome:str) -> Optional[Cliente]:
-        return self.db.query(Cliente).filter(Cliente.nome == nome).first()
+        return (self.db.query(Cliente)
+                    .filter(Cliente.nome == nome, Cliente.usuario_id == self.usuario_id)
+                    .first())
 
     def exists_by_nome(self, nome:str) -> bool:
-        return self.db.query(Cliente).filter(Cliente.nome == nome).first() is not None
+        return (
+              self.db.query(Cliente)
+                         .filter(Cliente.nome == nome, Cliente.usuario_id == self.usuario_id)
+                         .first() is not None
+        )
 
     
     def create_cliente(self, **kwargs) -> Optional[Cliente]:
+        kwargs["usuario_id"] = self.usuario_id
         try:
             if self.exists_by_nome(kwargs.get('nome')):
                 raise ValueError(f"Nome '{kwargs.get('nome')}' já está em uso")

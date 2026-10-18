@@ -1,20 +1,14 @@
 from sqlalchemy.orm import Session
 from datetime import datetime
 from schemas import clienteSchema
-# Importando seus repositórios
 from repositorys import (
-    EstoqueRepository, 
-    MovimentacaoRepository, 
-    UsuarioRepository,
     ClienteRepository
 )
 
 class clienteService:
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, usuario_id:int):
             self.db = db
-            self.movimentacao_repo = MovimentacaoRepository(db)
-            self.usuario_repo = UsuarioRepository(db)
-            self.cliente_repo = ClienteRepository(db)
+            self.cliente_repo = ClienteRepository(db,usuario_id=usuario_id)
 
     def get_all(self, skip: int = 0, limit: int = 100):
             return self.cliente_repo.get_all(skip=skip,limit=limit)

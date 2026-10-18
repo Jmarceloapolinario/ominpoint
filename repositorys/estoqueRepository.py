@@ -33,7 +33,7 @@ class EstoqueRepository(BaseRepository):
             return False
         return (
             self.db.query(Estoque)
-            .filter(Estoque.barra == barra, Estoque.usuario_id == self.usuario_id)
+            .filter(Estoque.codigoBarra == barra, Estoque.usuario_id == self.usuario_id)
             .first() is not None
         )
 

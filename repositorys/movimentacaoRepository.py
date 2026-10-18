@@ -7,25 +7,41 @@ from repositorys.baseRepository import BaseRepository
 
 
 class MovimentacaoRepository(BaseRepository):
-    def __init__(self, db: Session):
+    def __init__(self, db: Session ,usuario_id: int ):
         super().__init__(db, Movimentacao)
+        self.usuario_id = usuario_id
 
-    def get_all(self, skip = 0, limit = 100):
-        return super().get_all(skip, limit)
+    def get_all(self, skip = 0, limit = 100)->List[Movimentacao]:
+        return (
+             self.db.query(self.model)
+                         .filter(self.model.usuario_id == self.usuario_id)
+                         .offset(skip)
+                         .limit(limit)
+                         .all()
+        )
 
     def get_by_tipo(self, tipo:str) -> List[Movimentacao]:
-        return self.db.query(Movimentacao).filter(Movimentacao.tipo == tipo).all()
+        return (
+             self.db.query(Movimentacao)
+             .filter(Movimentacao.tipo == tipo, Movimentacao.usuario_id == self.usuario_id)
+             .first()
+        )
 
     def get_by_id(self, id:int) -> Optional[Movimentacao]:
-            return self.db.query(Movimentacao).filter(Movimentacao.id == id).first()
+            return (
+                  self.db.query(Movimentacao)
+                  .filter(Movimentacao.id == id, Movimentacao.usuario_id == self.usuario_id)
+                  .first()
+            )
 
     def exists_by_dataHora(self, dataHora: datetime) -> bool:
         return self.db.query(
-            self.db.query(Movimentacao).filter(Movimentacao.dataHora == dataHora).exists()
+            self.db.query(Movimentacao).filter(Movimentacao.dataHora == dataHora, Movimentacao.usuario_id == self.usuario_id).exists()
         ).scalar()
 
         
     def create_movimentacao(self, **kwargs) -> Optional[Movimentacao]:
+        kwargs["usuario_id"] = self.usuario_id
         try:
             if self.exists_by_dataHora(kwargs.get('dataHora')):
                 raise ValueError(f"Data Hora '{kwargs.get('dataHora')}' já existe")
