@@ -10,13 +10,13 @@ from config.configBd import get_db
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 
-@router.post("/register", response_model=usuarioSchema.UsuarioResponse)
+@router.post("/register")
 def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
   if current_user.tipo != "admin" and "empresa":
     raise HTTPException(status_code=401, detail="Usuario não autorizado")
   if current_user.tipo == "empresa":
-    if user.tipo == "admin":
-      raise HTTPException(status_code=401, detail="Usuario não autorizado")
+    if user.tipo != "caixa":
+      raise HTTPException(status_code=401, detail="O Usuario não autorizado para criar usuarios desse tipo")
 
 
 
@@ -35,7 +35,7 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
       nome=user.nome,
       tipo=user.tipo,
       login=user.login,
-      senha=hashed_password,  # Salva o hash, nunca a senha pura
+      senha=hashed_password,  
       email=user.email,
       dataCriacao=datetime.utcnow(),
   )
@@ -43,10 +43,17 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
   db.add(new_user)
   db.commit()
   db.refresh(new_user)
-  return new_user
+  user_response = models.Usuario(
+      nome=user.nome,
+      tipo=user.tipo,
+      login=user.login,
+      email=user.email,
+      dataCriacao=datetime.utcnow(),
+  )
+  return user_response 
 
 
-@router.post("/login", response_model=tokenSchema.Token)
+@router.post("/login")
 def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
