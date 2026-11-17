@@ -22,6 +22,7 @@ class clienteService:
                 novo_cliente = self.cliente_repo.create_cliente(
                       nome=cliente.nome,
                       endereco=cliente.endereco,
+                      telefone=cliente.telefone,
                       divida=cliente.divida,
                       prazoDivida=cliente.prazoDivida
                 )

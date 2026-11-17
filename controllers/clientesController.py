@@ -23,6 +23,7 @@ def novo_cliente(cliente: ClienteBase , db: Session = Depends(get_db), current_u
                 "id": novo_cliente.id,
                 "nome": novo_cliente.nome,
                 "endereco": novo_cliente.endereco,
+                "telefone": novo_cliente.telefone,
                 "divida": novo_cliente.divida
                 
             }

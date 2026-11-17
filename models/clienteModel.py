@@ -10,6 +10,7 @@ class Cliente(Base):
     id = Column("id", Integer, primary_key=True, autoincrement=True)
     nome = Column("nome", String, nullable=True)
     endereco = Column("enderenco", String, nullable=True)
+    telefone = Column("telefone", String, nullable=True)
     divida = Column("divida", Float, nullable=True)
     prazoDivida = Column("prazo_divida", String, nullable=True)
 
