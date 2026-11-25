@@ -50,7 +50,7 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
       email=user.email,
       dataCriacao=datetime.utcnow(),
   )
-  return user_response 
+  return user_response
 
 
 @router.post("/login")
