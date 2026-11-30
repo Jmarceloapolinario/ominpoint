@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Omni Point | Frente de Caixa (PDV)</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link rel="stylesheet" href="css/pdv.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+
+            <div class="logo">
+
+                <img
+                    src="assets/ominpoint-logo-icon.png"
+                    alt="Logo Omni Point"
+                    class="logo-image"
+                >
+
+                <div class="logo-text">
+                    <strong>Omni Point</strong>
+                    <span>Gestão Inteligente</span>
+                </div>
+
+            </div>
+
+
+            <nav class="menu">
+
+                <a class="menu-item" href="index.html">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+
+                <a class="menu-item active" href="pdv.html">
+                    <i data-lucide="shopping-cart"></i>
+                    <span>PDV / Vendas</span>
+                </a>
+
+                <a class="menu-item" href="estoque.html">
+                    <i data-lucide="package"></i>
+                    <span>Estoque</span>
+                </a>
+
+                <a class="menu-item" href="clientes.html">
+                    <i data-lucide="users"></i>
+                    <span>Clientes</span>
+                </a>
+
+                <a class="menu-item" href="usuarios.html">
+                    <i data-lucide="user-round-pen"></i>
+                    <span>Usuários</span>
+                </a>
+
+                <a class="menu-item" href="configuracoes.html">
+                    <i data-lucide="settings"></i>
+                    <span>Configurações</span>
+                </a>
+
+            </nav>
+
+            <div class="store">
+
+                <div class="store-icon">M</div>
+
+                <div class="store-info">
+                    <strong>Mercado Silva</strong>
+                    <span>CNPJ: 12.345.../0001</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="header">
+
+                <div class="header-title">
+                    <h1>Frente de Caixa (PDV)</h1>
+
+                    <p>
+                        Busque produtos, adicione ao carrinho e finalize a venda.
+                    </p>
+                </div>
+
+                <div class="header-actions">
+
+                    <button
+                        class="notification"
+                        type="button"
+                        aria-label="Notificações"
+                    >
+                        <i data-lucide="bell"></i>
+                    </button>
+
+                    <div class="profile-avatar">CA</div>
+
+                    <div class="profile-info">
+                        <strong>Carlos Alberto</strong>
+                        <span>Gerente</span>
+                    </div>
+
+                </div>
+
+            </header>
+
+            <section class="pos-layout">
+
+                <section class="catalog-area">
+
+                    <label class="search-box">
+
+                        <i data-lucide="search"></i>
+
+                        <input
+                            id="product-search"
+                            type="search"
+                            placeholder="Busque produtos por nome ou código de barras..."
+                            autocomplete="off"
+                        >
+
+                        <kbd>/</kbd>
+
+                    </label>
+
+                    <div class="section-title-row">
+
+                        <h2>Catálogo</h2>
+
+                        <span id="product-count" class="muted">
+                            6 produtos
+                        </span>
+
+                    </div>
+
+
+                    <div class="product-grid" id="product-grid">
+                    </div>
+
+                </section>
+
+
+                <aside class="cart-panel">
+
+                    <div class="cart-heading">
+
+                        <div class="cart-title">
+                            <i data-lucide="shopping-cart"></i>
+                            <h2>Carrinho</h2>
+                        </div>
+
+                        <span class="item-count" id="cart-count">
+                            0 itens
+                        </span>
+
+                    </div>
+
+                    <div class="cart-items" id="cart-items">
+
+                        <div class="empty-cart">
+
+                            <i data-lucide="shopping-basket"></i>
+
+                            <strong>
+                                Seu carrinho está vazio
+                            </strong>
+
+                            <span>
+                                Adicione produtos do catálogo para começar.
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="checkout">
+
+                        <label
+                            class="field-label"
+                            for="customer-select"
+                        >
+                            CLIENTE
+                        </label>
+
+                        <div class="select-wrap">
+
+                            <i data-lucide="user-round"></i>
+
+                            <select id="customer-select">
+
+                                <option value="">
+                                    Selecione um cliente
+                                </option>
+
+                                <option>Maria Souza Santos</option>
+                                <option>João Pedro Pereira</option>
+                                <option>Ana Beatriz Costa</option>
+                                <option>Consumidor não identificado</option>
+
+                            </select>
+
+                        </div>
+
+                        <div class="totals">
+
+                            <div>
+                                <span>Subtotal</span>
+                                <strong id="subtotal">R$ 0,00</strong>
+                            </div>
+
+                            <div class="discount-row">
+
+                                <label for="discount">
+                                    Desconto
+                                </label>
+
+                                <div class="discount-input">
+
+                                    <span>R$</span>
+
+                                    <input
+                                        id="discount"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        value="0.00"
+                                        aria-label="Desconto em reais"
+                                    >
+
+                                </div>
+
+                            </div>
+
+                            <div class="grand-total">
+                                <span>Total</span>
+                                <strong id="total">R$ 0,00</strong>
+                            </div>
+
+                        </div>
+
+                        <p class="checkout-note">
+
+                            Ao confirmar, os itens da venda serão enviados para a API.
+
+                            <br>
+
+                            <span>
+                                Atalho no front-end:
+                                <kbd>F10</kbd>
+                            </span>
+
+                        </p>
+
+                        <button
+                            class="btn btn-primary"
+                            id="finish-sale"
+                            type="button"
+                        >
+                            <i data-lucide="check"></i>
+                            Finalizar Venda
+                        </button>
+
+                        <button
+                            class="btn btn-danger"
+                            id="cancel-sale"
+                            type="button"
+                        >
+                            <i data-lucide="x"></i>
+                            Cancelar Venda
+                        </button>
+
+                    </div>
+
+                </aside>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <div
+        class="toast"
+        id="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <script src="js/pdv.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,449 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Omni Point | Configurações do Sistema</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/configuracoes.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/configuracoes.js" defer></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item active">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Configurações do Sistema</h1>
+                <p>
+                    Ajustes de dados comerciais, segurança e preferências operacionais
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <label class="search">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        placeholder="Pesquise por algo..."
+                        aria-label="Pesquisar"
+                    >
+                </label>
+
+                <button
+                    class="notification"
+                    type="button"
+                    aria-label="Notificações"
+                >
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="settings-content">
+
+            <aside class="settings-sidebar">
+
+                <button
+                    type="button"
+                    class="settings-tab active"
+                    data-tab="basic"
+                >
+                    Preferências Básicas
+                </button>
+
+                <button
+                    type="button"
+                    class="settings-tab"
+                    data-tab="coming-soon"
+                >
+                    Em breve
+                </button>
+
+            </aside>
+
+            <section class="settings-panel" id="basic-panel">
+
+                <div class="settings-heading">
+                    <h2>Preferências Básicas</h2>
+                    <p>
+                        Ajustes rápidos para manter o sistema simples e focado nos fluxos principais.
+                    </p>
+                </div>
+
+                <form id="settings-form">
+
+                    <div class="settings-fields">
+
+                        <div class="settings-field">
+                            <label for="language">Idioma</label>
+
+                            <input
+                                type="text"
+                                id="language"
+                                name="language"
+                                value="Português (Brasil)"
+                            >
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="timezone">Fuso Horário</label>
+
+                            <input
+                                type="text"
+                                id="timezone"
+                                name="timezone"
+                                value="América/São_Paulo"
+                            >
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="date-format">Formato de Data</label>
+
+                            <input
+                                type="text"
+                                id="date-format"
+                                name="dateFormat"
+                                value="DD/MM/AAAA"
+                            >
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="time-format">Formato de Hora</label>
+
+                            <input
+                                type="text"
+                                id="time-format"
+                                name="timeFormat"
+                                value="24 horas"
+                            >
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="informational-notices">
+                                Avisos Informativos
+                            </label>
+
+                            <input
+                                type="text"
+                                id="informational-notices"
+                                name="informationalNotices"
+                                value="Mostrar dicas rápidas no painel"
+                            >
+                        </div>
+
+                        <div class="settings-field">
+                            <label for="visual-theme">Tema Visual</label>
+
+                            <input
+                                type="text"
+                                id="visual-theme"
+                                name="visualTheme"
+                                value="Claro"
+                            >
+                        </div>
+
+                    </div>
+
+                    <div class="settings-options">
+
+                        <div class="settings-option">
+
+                            <div class="settings-option-info">
+                                <strong>Mostrar dicas rápidas no painel</strong>
+
+                                <span>
+                                    Exibe mensagens rápidas para ajudar a equipe a entender melhor o uso do sistema.
+                                </span>
+                            </div>
+
+                            <label class="switch">
+                                <input
+                                    type="checkbox"
+                                    id="show-tips"
+                                    checked
+                                >
+                                <span class="switch-slider"></span>
+                            </label>
+
+                        </div>
+
+                        <div class="settings-option">
+
+                            <div class="settings-option-info">
+                                <strong>Abrir o manual rápido ao iniciar</strong>
+
+                                <span>
+                                    Abre uma visão geral simples do sistema assim que o painel é carregado.
+                                </span>
+                            </div>
+
+                            <label class="switch">
+                                <input
+                                    type="checkbox"
+                                    id="open-manual"
+                                >
+                                <span class="switch-slider"></span>
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    <div class="settings-actions">
+
+                        <button
+                            type="button"
+                            class="settings-discard"
+                            id="discard-settings"
+                        >
+                            Descartar
+                        </button>
+
+                        <button
+                            type="submit"
+                            class="settings-save"
+                        >
+                            <i data-lucide="check"></i>
+                            Salvar Alterações
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <section class="coming-soon-card">
+
+                    <div class="coming-soon-heading">
+                        <h3>Em breve</h3>
+
+                        <p>
+                            Áreas que ainda não estão disponíveis para configuração e não interferem no uso principal do sistema.
+                        </p>
+                    </div>
+
+                    <div class="coming-soon-list">
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Integrações</strong>
+                                <span>
+                                    Conexões com outros sistemas e serviços.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Preferências Avançadas de Vendas</strong>
+                                <span>
+                                    Regras e comportamentos específicos para o PDV.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Notificações Complexas</strong>
+                                <span>
+                                    Alertas personalizados por canal e condição.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Segurança Avançada</strong>
+                                <span>
+                                    Controles adicionais de acesso e auditoria.
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </section>
+
+            <section
+                class="settings-panel coming-soon-panel"
+                id="coming-soon-panel"
+                hidden
+            >
+
+                <div class="settings-heading">
+                    <h2>Em breve</h2>
+                    <p>
+                        Conheça as áreas que estarão disponíveis nas próximas atualizações do sistema.
+                    </p>
+                </div>
+
+                <div class="coming-soon-card">
+
+                    <div class="coming-soon-list">
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Integrações</strong>
+                                <span>
+                                    Conexões com outros sistemas e serviços.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Preferências Avançadas de Vendas</strong>
+                                <span>
+                                    Regras e comportamentos específicos para o PDV.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Notificações Complexas</strong>
+                                <span>
+                                    Alertas personalizados por canal e condição.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="coming-soon-item">
+                            <div class="coming-soon-icon">
+                                <i data-lucide="info"></i>
+                            </div>
+
+                            <div>
+                                <strong>Segurança Avançada</strong>
+                                <span>
+                                    Controles adicionais de acesso e auditoria.
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="settings-toast" id="settings-toast"></div>
+
+</body>
+</html>

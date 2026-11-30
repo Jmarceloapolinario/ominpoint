@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni Point | Estoque</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estoque.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/estoque.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+            <a href="index.html" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item active">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Estoque</h1>
+                <p>Gerencie seus produtos, quantidades e movimentações.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <button class="notification" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="stock-content">
+
+            <div class="stock-page-heading">
+                <div>
+                    <h2>Visão geral do estoque</h2>
+                    <p>Acompanhe os níveis e a disponibilidade dos seus produtos.</p>
+                </div>
+
+                <div class="stock-heading-actions">
+                    <button class="btn-secondary" id="export-stock" type="button">
+                        <i data-lucide="download"></i>
+                        Exportar
+                    </button>
+
+                    <button class="btn-primary" id="open-product-modal" type="button">
+                        <i data-lucide="plus"></i>
+                        Novo produto
+                    </button>
+                </div>
+            </div>
+
+            <div class="stock-summary">
+
+                <article class="stock-card">
+                    <div class="stock-card-top">
+                        <span>Total de produtos</span>
+                        <div class="stock-card-icon purple">
+                            <i data-lucide="package"></i>
+                        </div>
+                    </div>
+                    <strong id="total-products">6</strong>
+                    <small>Produtos cadastrados</small>
+                </article>
+
+                <article class="stock-card">
+                    <div class="stock-card-top">
+                        <span>Em estoque</span>
+                        <div class="stock-card-icon green">
+                            <i data-lucide="package-check"></i>
+                        </div>
+                    </div>
+                    <strong id="available-products">4</strong>
+                    <small>Produtos disponíveis</small>
+                </article>
+
+                <article class="stock-card">
+                    <div class="stock-card-top">
+                        <span>Estoque baixo</span>
+                        <div class="stock-card-icon orange">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                    </div>
+                    <strong id="low-products">1</strong>
+                    <small>Precisam de reposição</small>
+                </article>
+
+                <article class="stock-card">
+                    <div class="stock-card-top">
+                        <span>Sem estoque</span>
+                        <div class="stock-card-icon red">
+                            <i data-lucide="package-x"></i>
+                        </div>
+                    </div>
+                    <strong id="out-products">1</strong>
+                    <small>Produtos indisponíveis</small>
+                </article>
+
+            </div>
+
+            <section class="stock-table-section">
+
+                <div class="stock-table-heading">
+                    <div>
+                        <h3>Produtos cadastrados</h3>
+                        <p>Consulte e gerencie os produtos do seu estabelecimento.</p>
+                    </div>
+                </div>
+
+                <div class="stock-toolbar">
+
+                    <div class="stock-search">
+                        <i data-lucide="search"></i>
+                        <input
+                            type="search"
+                            id="stock-search"
+                            placeholder="Buscar por produto, código ou categoria..."
+                        >
+                    </div>
+
+                    <select id="stock-filter" aria-label="Filtrar produtos por situação">
+                        <option value="todos">Todas as situações</option>
+                        <option value="disponivel">Em estoque</option>
+                        <option value="baixo">Estoque baixo</option>
+                        <option value="esgotado">Sem estoque</option>
+                    </select>
+
+                </div>
+
+                <div class="stock-table-wrapper">
+                    <table class="stock-table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Código</th>
+                                <th>Categoria</th>
+                                <th>Quantidade</th>
+                                <th>Preço de venda</th>
+                                <th>Situação</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="stock-table-body">
+                        </tbody>
+                    </table>
+
+                    <div class="stock-empty" id="stock-empty" hidden>
+                        <i data-lucide="package-search"></i>
+                        <strong>Nenhum produto encontrado</strong>
+                        <span>Tente alterar a pesquisa ou o filtro selecionado.</span>
+                    </div>
+                </div>
+
+                <div class="stock-table-footer">
+                    <span id="stock-result-count">Exibindo 6 produtos</span>
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="modal-overlay" id="product-modal" hidden>
+
+    <div class="product-modal">
+
+        <div class="modal-heading">
+            <div>
+                <h3 id="modal-title">Novo produto</h3>
+                <p>Preencha as informações do produto.</p>
+            </div>
+
+            <button type="button" class="modal-close" id="close-product-modal" aria-label="Fechar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <form id="product-form">
+
+            <input type="hidden" id="product-id">
+
+            <div class="form-field">
+                <label for="product-name">Nome do produto</label>
+                <input type="text" id="product-name" required placeholder="Ex.: Arroz tipo 1">
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="product-code">Código</label>
+                    <input type="text" id="product-code" required placeholder="Ex.: 100001">
+                </div>
+
+                <div class="form-field">
+                    <label for="product-category">Categoria</label>
+                    <input type="text" id="product-category" required placeholder="Ex.: Mercearia">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="product-quantity">Quantidade</label>
+                    <input type="number" id="product-quantity" min="0" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="product-minimum">Estoque mínimo</label>
+                    <input type="number" id="product-minimum" min="0" required>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="product-price">Preço de venda (R$)</label>
+                <input type="number" id="product-price" min="0" step="0.01" required placeholder="0,00">
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" id="cancel-product">Cancelar</button>
+                <button type="submit" class="btn-primary">Salvar produto</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="stock-toast" id="stock-toast"></div>
+
+</body>
+</html>

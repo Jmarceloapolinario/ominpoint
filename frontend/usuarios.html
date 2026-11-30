@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni Point | Cadastro de Usuários</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/usuarios.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/usuarios.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item active">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Cadastro de Usuários</h1>
+                <p>Consulte, adicione e atualize usuários com informações básicas.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <button class="notification" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="users-content">
+
+            <div class="users-toolbar">
+
+                <div class="users-search">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        id="user-search"
+                        placeholder="Filtrar por nome ou e-mail..."
+                        aria-label="Filtrar usuários por nome ou e-mail"
+                    >
+                </div>
+
+                <div class="users-filter">
+                    <i data-lucide="filter"></i>
+
+                    <select id="user-filter" aria-label="Filtro de usuários">
+                        <option value="todos">Todos os Usuários</option>
+                    </select>
+                </div>
+
+                <button
+                    class="user-add-button"
+                    id="add-user-button"
+                    type="button"
+                >
+                    <i data-lucide="plus"></i>
+                    Adicionar Usuário
+                </button>
+
+            </div>
+
+            <section class="users-table-card">
+
+                <div class="users-table-wrapper">
+
+                    <table class="users-table">
+
+                        <thead>
+                            <tr>
+                                <th>Nome / Usuário</th>
+                                <th>E-mail</th>
+                                <th>Telefone</th>
+                                <th>Em breve</th>
+                                <th class="users-actions-heading">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="users-table-body">
+                        </tbody>
+
+                    </table>
+
+                    <div class="users-empty" id="users-empty" hidden>
+                        <i data-lucide="users"></i>
+                        <strong>Nenhum usuário encontrado</strong>
+                        <span>Tente pesquisar por outro nome ou e-mail.</span>
+                    </div>
+
+                </div>
+
+                <div class="users-table-footer">
+
+                    <span id="users-result-count">
+                        Mostrando 1 a 4 de 4 registros
+                    </span>
+
+                    <div class="users-pagination">
+
+                        <button type="button" id="previous-page" disabled>
+                            Anterior
+                        </button>
+
+                        <div id="page-numbers"></div>
+
+                        <button type="button" id="next-page" disabled>
+                            Próximo
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="user-modal-overlay" id="user-modal" hidden>
+
+    <div class="user-modal">
+
+        <div class="user-modal-heading">
+
+            <div>
+                <h2 id="user-modal-title">Adicionar Usuário</h2>
+                <p id="user-modal-description">
+                    Preencha as informações básicas do usuário.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="user-modal-close"
+                id="close-user-modal"
+                aria-label="Fechar"
+            >
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+        <form id="user-form">
+
+            <input type="hidden" id="user-id">
+
+            <div class="user-form-field">
+                <label for="user-name">Nome completo</label>
+                <input
+                    type="text"
+                    id="user-name"
+                    placeholder="Digite o nome completo"
+                    required
+                >
+            </div>
+
+            <div class="user-form-field">
+                <label for="user-email">E-mail</label>
+                <input
+                    type="email"
+                    id="user-email"
+                    placeholder="usuario@omnipoint.com.br"
+                    required
+                >
+            </div>
+
+            <div class="user-form-field">
+                <label for="user-phone">Telefone</label>
+                <input
+                    type="tel"
+                    id="user-phone"
+                    placeholder="(00) 00000-0000"
+                    maxlength="15"
+                    required
+                >
+            </div>
+
+            <div class="user-modal-actions">
+
+                <button
+                    type="button"
+                    class="user-cancel-button"
+                    id="cancel-user"
+                >
+                    Cancelar
+                </button>
+
+                <button
+                    type="submit"
+                    class="user-save-button"
+                    id="save-user-button"
+                >
+                    Salvar Usuário
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="users-toast" id="users-toast"></div>
+
+</body>
+</html>
