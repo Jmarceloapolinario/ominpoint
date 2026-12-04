@@ -1,5 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 
 from controllers import authController, estoqueController, pdvController, usuarioController,clientesController,movimentacaoController,caixaController,authCaixaController
@@ -10,9 +16,17 @@ app = FastAPI(
     version="1.0.0"
 )
 
+origins = [
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+    "http://127.0.0.1:3000",
+    "http://localhost:3000",
+]   
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -28,4 +42,20 @@ app.include_router(caixaController.router)
 app.include_router(authController.router)
 app.include_router(authCaixaController.router)
 
+BASE_DIR = Path(__file__).resolve().parent
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+if FRONTEND_DIR.exists():
+    app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
+
+    @app.get("/", include_in_schema=False)
+    def abrir_index():
+        return FileResponse(FRONTEND_DIR / "index.html")
+
+    @app.get("/{pagina}.html", include_in_schema=False)
+    def abrir_pagina(pagina: str):
+        arquivo = (FRONTEND_DIR / f"{pagina}.html").resolve()
+        if arquivo.parent == FRONTEND_DIR.resolve() and arquivo.is_file():
+            return FileResponse(arquivo)
+        return FileResponse(FRONTEND_DIR / "index.html")
 
