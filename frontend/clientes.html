@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni Point | Gestão de Clientes</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/clientes.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/clientes.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item active">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Gestão de Clientes</h1>
+                <p>Cadastre novos clientes e acompanhe o histórico de compras.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <button class="notification" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="clients-content">
+
+            <div class="clients-toolbar">
+
+                <div class="clients-search">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        id="client-search"
+                        placeholder="Buscar por Nome, CPF ou Telefone..."
+                        aria-label="Buscar clientes"
+                    >
+                </div>
+
+                <div class="clients-filter">
+                    <i data-lucide="filter"></i>
+
+                    <select id="client-status-filter" aria-label="Filtrar clientes por estado">
+                        <option value="todos">Todos os Estados</option>
+                        <option value="ativo">Ativos</option>
+                        <option value="inativo">Inativos</option>
+                    </select>
+                </div>
+
+                <button class="client-add-button" id="add-client-button" type="button">
+                    <i data-lucide="plus"></i>
+                    Novo Cliente
+                </button>
+
+            </div>
+
+            <section class="clients-table-card">
+
+                <div class="clients-table-wrapper">
+
+                    <table class="clients-table">
+
+                        <thead>
+                            <tr>
+                                <th>Nome Completo</th>
+                                <th>CPF</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th class="actions-heading">Ações</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="clients-table-body">
+                        </tbody>
+
+                    </table>
+
+                    <div class="clients-empty" id="clients-empty" hidden>
+                        <i data-lucide="users"></i>
+                        <strong>Nenhum cliente encontrado</strong>
+                        <span>Tente buscar por outro nome, CPF ou telefone.</span>
+                    </div>
+
+                </div>
+
+                <div class="clients-table-footer">
+
+                    <span id="clients-result-count">
+                        Mostrando 1 a 6 de 6 registros
+                    </span>
+
+                    <div class="clients-pagination" id="clients-pagination">
+
+                        <button type="button" id="previous-page" disabled>
+                            Anterior
+                        </button>
+
+                        <div id="page-numbers"></div>
+
+                        <button type="button" id="next-page" disabled>
+                            Próximo
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="client-modal-overlay" id="client-modal" hidden>
+
+    <div class="client-modal">
+
+        <div class="client-modal-heading">
+
+            <div>
+                <h2 id="client-modal-title">Novo Cliente</h2>
+                <p id="client-modal-description">Preencha os dados para cadastrar um cliente.</p>
+            </div>
+
+            <button
+                type="button"
+                class="client-modal-close"
+                id="close-client-modal"
+                aria-label="Fechar"
+            >
+                <i data-lucide="x"></i>
+            </button>
+
+        </div>
+
+        <form id="client-form">
+
+            <input type="hidden" id="client-id">
+
+            <div class="client-form-field">
+                <label for="client-name">Nome completo</label>
+                <input
+                    type="text"
+                    id="client-name"
+                    placeholder="Digite o nome completo"
+                    required
+                >
+            </div>
+
+            <div class="client-form-row">
+
+                <div class="client-form-field">
+                    <label for="client-cpf">CPF</label>
+                    <input
+                        type="text"
+                        id="client-cpf"
+                        placeholder="000.000.000-00"
+                        maxlength="14"
+                        required
+                    >
+                </div>
+
+                <div class="client-form-field">
+                    <label for="client-phone">Telefone</label>
+                    <input
+                        type="text"
+                        id="client-phone"
+                        placeholder="(00) 00000-0000"
+                        maxlength="15"
+                        required
+                    >
+                </div>
+
+            </div>
+
+            <div class="client-form-field">
+                <label for="client-email">E-mail</label>
+                <input
+                    type="email"
+                    id="client-email"
+                    placeholder="exemplo@email.com"
+                >
+            </div>
+
+            <div class="client-form-field">
+                <label for="client-status">Estado</label>
+                <select id="client-status">
+                    <option value="ativo">Ativo</option>
+                    <option value="inativo">Inativo</option>
+                </select>
+            </div>
+
+            <div class="client-modal-actions">
+
+                <button type="button" class="client-cancel-button" id="cancel-client">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="client-save-button" id="save-client-button">
+                    Salvar Cliente
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div class="clients-toast" id="clients-toast"></div>
+
+</body>
+</html>

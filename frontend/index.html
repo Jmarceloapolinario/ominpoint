@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Omni Point | Dashboard</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/script.js" defer></script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="menu-item active">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Dashboard</h1>
+
+                <p>
+                    Olá Carlos, veja o desempenho e saúde do seu negócio hoje.
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <div class="search">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="text"
+                        placeholder="Pesquise por algo..."
+                        aria-label="Pesquisar"
+                    >
+                </div>
+
+                <button
+                    class="notification"
+                    type="button"
+                    aria-label="Notificações"
+                >
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+
+        <section class="dashboard-content">
+
+            <div class="stock-warning">
+
+                <div class="warning-message">
+                    <i data-lucide="alert-triangle"></i>
+
+                    <strong>
+                        Atenção:
+                        <span id="alert-total">4</span>
+                        produtos estão com estoque baixo.
+                    </strong>
+                </div>
+
+                <button
+                    type="button"
+                    class="warning-button"
+                    onclick="window.location.href='estoque.html'"
+                >
+                    Verificar Estoque
+                </button>
+                
+            </div>
+
+            <section class="indicators">
+
+                <article class="indicator-card">
+                    <div class="indicator-header">
+                        <span>Vendas Hoje</span>
+
+                        <div class="indicator-icon green">
+                            <i data-lucide="shopping-bag"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="sales-today">24 pedidos</h2>
+                    <p>Últimas 24 horas</p>
+                </article>
+
+
+                <article class="indicator-card">
+                    <div class="indicator-header">
+                        <span>Produtos em Estoque</span>
+
+                        <div class="indicator-icon gray">
+                            <i data-lucide="package"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="products-stock">482 itens</h2>
+                    <p>Total disponível</p>
+                </article>
+
+
+                <article class="indicator-card">
+                    <div class="indicator-header">
+                        <span>Clientes Cadastrados</span>
+
+                        <div class="indicator-icon purple">
+                            <i data-lucide="users"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="customers-total">1.204 clientes</h2>
+                    <p>Cadastros ativos</p>
+                </article>
+
+
+                <article class="indicator-card">
+                    <div class="indicator-header">
+                        <span>Alertas de Estoque</span>
+
+                        <div class="indicator-icon orange">
+                            <i data-lucide="alert-triangle"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="stock-alerts-total">4 produtos</h2>
+                    <p>Quantidade baixa</p>
+                </article>
+
+            </section>
+
+            <section class="dashboard-panels">
+
+                <article class="panel sales-panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Vendas Recentes</h3>
+                            <p>Últimos pedidos registrados</p>
+                        </div>
+
+                        <span class="simple-label">
+                            Resumo simples
+                        </span>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Pedidos hoje</span>
+                        <strong id="orders-today">24</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Último pedido</span>
+                        <strong id="last-order">#10942</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Vendas registradas</span>
+                        <strong id="registered-sales">24</strong>
+                    </div>
+
+                    <div class="summary-item">
+                        <span>Próxima atualização</span>
+                        <strong>Ao registrar novas vendas</strong>
+                    </div>
+
+                    <div class="observation">
+                        <strong>Observação</strong>
+
+                        <p>
+                            Este painel usa apenas dados simples de vendas e estoque.
+                            Quando as APIs estiverem disponíveis, será possível
+                            adicionar comparações, faturamento e métricas mais detalhadas.
+                        </p>
+                    </div>
+
+                </article>
+
+                <article class="panel stock-panel">
+
+                    <h3>Alerta de Estoque Crítico</h3>
+
+                    <div class="stock-list" id="stock-list">
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Leite Integral Piracanjuba 1L</strong>
+                                <p>Quantidade baixa: <b>3 un</b></p>
+                            </div>
+
+                            <span class="status critical">Crítico</span>
+                        </div>
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Arroz Prato Fino 5kg</strong>
+                                <p>Quantidade baixa: <b>1 un</b></p>
+                            </div>
+
+                            <span class="status critical">Crítico</span>
+                        </div>
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Óleo de Soja Liza 900ml</strong>
+                                <p>Quantidade baixa: <b>5 un</b></p>
+                            </div>
+
+                            <span class="status low">Baixo</span>
+                        </div>
+
+                        <div class="stock-item">
+                            <div>
+                                <strong>Açúcar Refinado União 1kg</strong>
+                                <p>Quantidade baixa: <b>4 un</b></p>
+                            </div>
+
+                            <span class="status low">Baixo</span>
+                        </div>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <section class="panel recent-sales">
+
+                <h3>Últimas Vendas Recentes</h3>
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>ID Venda</th>
+                                <th>Cliente</th>
+                                <th>Data/Hora</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="sales-table">
+
+                            <tr>
+                                <td>#10942</td>
+                                <td>Anônimo (Consumidor)</td>
+                                <td>Hoje, 14:32</td>
+                                <td>R$ 42,90</td>
+                            </tr>
+
+                            <tr>
+                                <td>#10941</td>
+                                <td>Maria Souza Santos</td>
+                                <td>Hoje, 13:15</td>
+                                <td>R$ 189,50</td>
+                            </tr>
+
+                            <tr>
+                                <td>#10940</td>
+                                <td>João Pedro Pereira</td>
+                                <td>Hoje, 11:02</td>
+                                <td>R$ 74,20</td>
+                            </tr>
+
+                            <tr>
+                                <td>#10939</td>
+                                <td>Ana Beatriz Costa</td>
+                                <td>Ontem, 19:40</td>
+                                <td>R$ 310,00</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

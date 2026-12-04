@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Omni Point | Biblioteca de Componentes</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/componentes.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/componentes.js" defer></script>
+</head>
+
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="menu-item active">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Biblioteca de Componentes</h1>
+                <p>
+                    Guia visual de átomos, estados e padrões Omni Point para especificação de respostas de API
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <label class="search">
+                    <i data-lucide="search"></i>
+                    <input
+                        type="search"
+                        placeholder="Pesquise por algo..."
+                        aria-label="Pesquisar"
+                    >
+                </label>
+
+                <button
+                    class="notification"
+                    type="button"
+                    aria-label="Notificações"
+                >
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="components-content">
+
+            <section class="component-card">
+
+                <h2>1. Botões, Toggles e Badges de Status</h2>
+
+                <div class="component-divider"></div>
+
+                <div class="component-demo-top">
+
+                    <div class="component-group buttons-group">
+                        <span class="component-label">BOTÕES</span>
+
+                        <div class="button-examples">
+
+                            <button class="demo-button primary" id="demo-save">
+                                <i data-lucide="check"></i>
+                                Primário (Salvar)
+                            </button>
+
+                            <button class="demo-button secondary" id="demo-add">
+                                <i data-lucide="plus"></i>
+                                Secundário (Adicionar)
+                            </button>
+
+                            <button class="demo-button outline" id="demo-cancel">
+                                Outline / Cancelar
+                            </button>
+
+                            <button class="demo-button danger" id="demo-delete">
+                                <i data-lucide="trash-2"></i>
+                                Perigo (Excluir)
+                            </button>
+
+                        </div>
+                    </div>
+
+                    <div class="component-group toggles-group">
+                        <span class="component-label">TOGGLES</span>
+
+                        <div class="toggle-examples">
+
+                            <label class="component-switch">
+                                <input type="checkbox" checked>
+                                <span class="component-switch-slider"></span>
+                            </label>
+
+                            <label class="component-switch">
+                                <input type="checkbox">
+                                <span class="component-switch-slider"></span>
+                            </label>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="component-group badges-group">
+
+                    <span class="component-label">BADGES / STATUS</span>
+
+                    <div class="badge-examples">
+                        <span class="status-badge success">Ativo / Em Estoque</span>
+                        <span class="status-badge warning">Atenção / Baixo</span>
+                        <span class="status-badge critical">Esgotado / Crítico</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="component-card">
+
+                <h2>2. Campos de Formulário e Validação</h2>
+
+                <div class="component-divider"></div>
+
+                <div class="form-examples">
+
+                    <div class="demo-field">
+                        <label for="default-field">Campo Padrão</label>
+
+                        <input
+                            type="text"
+                            id="default-field"
+                            placeholder="Escreva algo aqui..."
+                        >
+                    </div>
+
+                    <div class="demo-field">
+                        <label for="filled-field">Campo Preenchido</label>
+
+                        <input
+                            type="text"
+                            id="filled-field"
+                            value="Conteúdo inserido"
+                        >
+                    </div>
+
+                    <div class="demo-field">
+                        <label for="required-field">
+                            Campo Obrigatório <span class="required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            id="required-field"
+                            placeholder="Digite..."
+                            required
+                        >
+                    </div>
+
+                    <div class="demo-field">
+                        <label for="select-field">Campo Tipo Select / Dropdown</label>
+
+                        <select id="select-field">
+                            <option value="">Selecione um item...</option>
+                            <option value="produto">Produto</option>
+                            <option value="servico">Serviço</option>
+                            <option value="outro">Outro</option>
+                        </select>
+                    </div>
+
+                    <div class="demo-field error-field">
+                        <label for="email-field">Campo com Erro</label>
+
+                        <input
+                            type="email"
+                            id="email-field"
+                            value="E-mail inválido"
+                            aria-invalid="true"
+                        >
+
+                        <span class="field-error">
+                            Informe um e-mail válido.
+                        </span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="component-card">
+
+                <h2>3. Estados de Resposta de API</h2>
+
+                <div class="component-divider"></div>
+
+                <div class="api-alerts">
+
+                    <div class="api-alert success-alert">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Sucesso: Produto cadastrado com sucesso.</span>
+                    </div>
+
+                    <div class="api-alert warning-alert">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Alerta: Há produtos com quantidade baixa.</span>
+                    </div>
+
+                    <div class="api-alert error-alert">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Erro: Não foi possível cadastrar o produto.</span>
+                    </div>
+
+                    <div class="api-alert info-alert">
+                        <i data-lucide="alert-triangle"></i>
+                        <span>Informativo: Venda finalizada com sucesso.</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="component-card">
+
+                <h2>4. Estados de Feedback de API</h2>
+
+                <div class="component-divider"></div>
+
+                <div class="feedback-grid">
+
+                    <div class="feedback-example">
+
+                        <span class="component-label">
+                            SKELETON / LOADING STATE
+                        </span>
+
+                        <div class="skeleton-demo">
+
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line large"></div>
+                            <div class="skeleton-line medium"></div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="feedback-example">
+
+                        <span class="component-label">
+                            ESTADO VAZIO (EMPTY STATE)
+                        </span>
+
+                        <div class="empty-state">
+
+                            <i data-lucide="alert-triangle"></i>
+
+                            <strong>Nenhum produto encontrado.</strong>
+
+                            <span>Nenhum produto encontrado.</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="feedback-example processing-example">
+
+                        <span class="component-label">
+                            INDICADOR DE PROCESSAMENTO / MODAL MOCK
+                        </span>
+
+                        <div class="processing-demo">
+
+                            <strong id="processing-title">
+                                Carregando produtos...
+                            </strong>
+
+                            <div class="progress-track">
+                                <div
+                                    class="progress-fill"
+                                    id="progress-fill"
+                                ></div>
+                            </div>
+
+                            <span id="processing-status">
+                                Processando...
+                            </span>
+
+                            <button
+                                type="button"
+                                class="processing-button"
+                                id="start-processing"
+                            >
+                                Testar carregamento
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section class="component-card">
+
+                <h2>5. Confirmação de Exclusão</h2>
+
+                <div class="component-divider"></div>
+
+                <div class="delete-confirmation">
+
+                    <div class="delete-confirmation-icon">
+                        <i data-lucide="trash-2"></i>
+                    </div>
+
+                    <div class="delete-confirmation-content">
+
+                        <strong>Excluir produto?</strong>
+
+                        <p>
+                            Tem certeza de que deseja excluir este produto?
+                            Esta ação não pode ser desfeita.
+                        </p>
+
+                    </div>
+
+                    <div class="delete-confirmation-actions">
+
+                        <button
+                            type="button"
+                            class="confirm-button cancel"
+                            id="cancel-delete"
+                        >
+                            Cancelar
+                        </button>
+
+                        <button
+                            type="button"
+                            class="confirm-button delete"
+                            id="confirm-delete"
+                        >
+                            Excluir
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="component-modal-overlay" id="delete-modal" hidden>
+
+    <div class="component-modal">
+
+        <div class="component-modal-icon">
+            <i data-lucide="trash-2"></i>
+        </div>
+
+        <h3>Excluir produto?</h3>
+
+        <p>
+            Tem certeza de que deseja excluir este produto?
+            Esta ação não pode ser desfeita.
+        </p>
+
+        <div class="component-modal-actions">
+
+            <button
+                type="button"
+                class="confirm-button cancel"
+                id="modal-cancel"
+            >
+                Cancelar
+            </button>
+
+            <button
+                type="button"
+                class="confirm-button delete"
+                id="modal-confirm"
+            >
+                Excluir
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="components-toast" id="components-toast"></div>
+
+</body>
+</html>
