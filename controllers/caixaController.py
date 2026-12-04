@@ -11,7 +11,7 @@ router = APIRouter(prefix="/caixa", tags=["Caixa"])
 
 @router.post("/cadastrar" ,response_model=caixaSchema.CaixaResponse)
 def cadastrar_caixa(caixa: caixaSchema.CaixaCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and "empresa":
+    if current_user.tipo != "admin" and current_user != "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = caixaService(db, current_user.id)
 
