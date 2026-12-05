@@ -10,7 +10,7 @@ router = APIRouter(prefix="/estoque", tags=["Estoque"])
 
 @router.post("/cadastrar")
 def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and current_user != "empresa":
+    if current_user.tipo != "admin" and current_user.tipo != "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = estoqueService(db, current_user.id)
 
@@ -37,7 +37,7 @@ def cadastrar_produto(produto: EstoqueBase, db: Session = Depends(get_db), curre
 
 @router.get("/listar")
 def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and current_user != "empresa":
+    if current_user.tipo != "admin" and current_user.tipo != "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = estoqueService(db, current_user.id)
 
@@ -49,7 +49,7 @@ def listar_produtos(skip: int = 0, limit: int = 100, db: Session = Depends(get_d
 
 @router.get("/listar/{barra}")
 def listar_by_barra(barra:str , db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and current_user != "empresa":
+    if current_user.tipo != "admin" and current_user.tipo != "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = estoqueService(db, current_user.id)
     try:
@@ -60,7 +60,7 @@ def listar_by_barra(barra:str , db: Session = Depends(get_db),current_user: mode
 
 @router.put("/alterar/{barra}")
 def update_estoque(barra:str , produto: EstoqueBase, db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-     if current_user.tipo != "admin" and current_user != "empresa":
+     if current_user.tipo != "admin" and current_user.tipo != "empresa":
              raise HTTPException(status_code=401, detail="Usuario não autorizado")
      service = estoqueService(db, current_user.id)
      try:
@@ -72,7 +72,7 @@ def update_estoque(barra:str , produto: EstoqueBase, db: Session = Depends(get_d
         raise HTTPException(status_code=500, detail=str(e))
 @router.delete("/deletar/{barra}")
 def delete_estoque(barra:str, db: Session = Depends(get_db),current_user: models.Usuario = Depends(security.get_current_user),):
-     if current_user.tipo != "admin" and current_user != "empresa":
+     if current_user.tipo != "admin" and current_user.tipo != "empresa":
              raise HTTPException(status_code=401, detail="Usuario não autorizado")
      service = estoqueService(db, current_user.id)
 
