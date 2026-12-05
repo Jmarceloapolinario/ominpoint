@@ -11,7 +11,7 @@ router = APIRouter(prefix="/caixa", tags=["Caixa"])
 
 @router.post("/cadastrar" ,response_model=caixaSchema.CaixaResponse)
 def cadastrar_caixa(caixa: caixaSchema.CaixaCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and current_user != "empresa":
+    if current_user.tipo != "admin" and current_user.tipo != "empresa":
             raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = caixaService(db, current_user.id)
 
@@ -29,7 +29,7 @@ def cadastrar_caixa(caixa: caixaSchema.CaixaCreate, db: Session = Depends(get_db
 
 @router.get("/listar")
 def listar_caixa(skip: int = 0, limit: int = 100, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-     if current_user.tipo != "admin" and current_user != "empresa":
+     if current_user.tipo != "admin" and current_user.tipo != "empresa":
         raise HTTPException(status_code=401, detail="Usuario não autorizado")
      service = caixaService(db, current_user.id)
      try:
@@ -40,7 +40,7 @@ def listar_caixa(skip: int = 0, limit: int = 100, db: Session = Depends(get_db),
 
 @router.put("/alterar/{id}")
 def alterar_caixa(id: int , caixa: caixaSchema.CaixaBase ,db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and current_user != "empresa":
+    if current_user.tipo != "admin" and current_user.tipo != "empresa":
         raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = caixaService(db, current_user.id)
     try:
@@ -52,7 +52,7 @@ def alterar_caixa(id: int , caixa: caixaSchema.CaixaBase ,db: Session = Depends(
         raise HTTPException(status_code=500, detail=str(e))
 @router.delete("/delete/{id}")
 def delete_caixa(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-    if current_user.tipo != "admin" and current_user != "empresa":
+    if current_user.tipo != "admin" and current_user.tipo != "empresa":
         raise HTTPException(status_code=401, detail="Usuario não autorizado")
     service = caixaService(db, current_user.id)
     try:
