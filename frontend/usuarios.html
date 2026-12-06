@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Omni Point | Cadastro de Usuários</title>
+    <title>Omni Point | Usuários</title>
     <script src="js/api.js"></script>
 
     <link rel="stylesheet" href="css/style.css">
@@ -81,8 +81,8 @@
         <header class="header">
 
             <div class="header-title">
-                <h1>Cadastro de Usuários</h1>
-                <p>Consulte, adicione e atualize usuários com informações básicas.</p>
+                <h1 id="users-page-title">Usuários</h1>
+                <p id="users-page-description">Carregando...</p>
             </div>
 
             <div class="header-actions">
@@ -112,16 +112,18 @@
                     <input
                         type="search"
                         id="user-search"
-                        placeholder="Filtrar por nome ou e-mail..."
-                        aria-label="Filtrar usuários por nome ou e-mail"
+                        placeholder="Buscar por nome ou login..."
+                        aria-label="Buscar"
                     >
                 </div>
 
-                <div class="users-filter">
+                <div class="users-filter" id="user-filter-wrap" hidden>
                     <i data-lucide="filter"></i>
 
-                    <select id="user-filter" aria-label="Filtro de usuários">
-                        <option value="todos">Todos os Usuários</option>
+                    <select id="user-filter" aria-label="Filtrar por tipo">
+                        <option value="todos">Todos os tipos</option>
+                        <option value="admin">Administradores</option>
+                        <option value="empresa">Empresas</option>
                     </select>
                 </div>
 
@@ -131,7 +133,7 @@
                     type="button"
                 >
                     <i data-lucide="plus"></i>
-                    Adicionar Usuário
+                    <span id="add-user-label">Adicionar</span>
                 </button>
 
             </div>
@@ -143,13 +145,7 @@
                     <table class="users-table">
 
                         <thead>
-                            <tr>
-                                <th>Nome / Usuário</th>
-                                <th>E-mail</th>
-                                <th>Telefone</th>
-                                <th>Em breve</th>
-                                <th class="users-actions-heading">Ações</th>
-                            </tr>
+                            <tr id="users-table-head"></tr>
                         </thead>
 
                         <tbody id="users-table-body">
@@ -159,8 +155,8 @@
 
                     <div class="users-empty" id="users-empty" hidden>
                         <i data-lucide="users"></i>
-                        <strong>Nenhum usuário encontrado</strong>
-                        <span>Tente pesquisar por outro nome ou e-mail.</span>
+                        <strong id="users-empty-title">Nenhum registro encontrado</strong>
+                        <span id="users-empty-text">Tente pesquisar por outro nome ou login.</span>
                     </div>
 
                 </div>
@@ -168,7 +164,7 @@
                 <div class="users-table-footer">
 
                     <span id="users-result-count">
-                        Mostrando 1 a 4 de 4 registros
+                        Carregando...
                     </span>
 
                     <div class="users-pagination">
@@ -202,10 +198,8 @@
         <div class="user-modal-heading">
 
             <div>
-                <h2 id="user-modal-title">Adicionar Usuário</h2>
-                <p id="user-modal-description">
-                    Preencha as informações básicas do usuário.
-                </p>
+                <h2 id="user-modal-title">Adicionar</h2>
+                <p id="user-modal-description"></p>
             </div>
 
             <button
@@ -224,35 +218,37 @@
             <input type="hidden" id="user-id">
 
             <div class="user-form-field">
-                <label for="user-name">Nome completo</label>
-                <input
-                    type="text"
-                    id="user-name"
-                    placeholder="Digite o nome completo"
-                    required
-                >
+                <label for="user-name">Nome</label>
+                <input type="text" id="user-name" minlength="3" maxlength="100" required>
             </div>
 
             <div class="user-form-field">
-                <label for="user-email">E-mail</label>
-                <input
-                    type="email"
-                    id="user-email"
-                    placeholder="usuario@omnipoint.com.br"
-                    required
-                >
+                <label for="user-login">Login</label>
+                <input type="text" id="user-login" minlength="3" maxlength="100" autocomplete="off" required>
             </div>
 
-            <div class="user-form-field">
-                <label for="user-phone">Telefone</label>
-                <input
-                    type="tel"
-                    id="user-phone"
-                    placeholder="(00) 00000-0000"
-                    maxlength="15"
-                    required
-                >
+            <div class="user-form-field" data-admin-only>
+                <label for="user-email">E-mail (opcional)</label>
+                <input type="email" id="user-email" placeholder="usuario@exemplo.com">
             </div>
+
+            <div class="user-form-field" data-admin-only>
+                <label for="user-type">Tipo</label>
+                <select id="user-type">
+                    <option value="empresa">Empresa</option>
+                    <option value="admin">Administrador</option>
+                </select>
+            </div>
+
+            <div class="user-form-field" id="user-password-field">
+                <label for="user-password">Senha</label>
+                <input type="password" id="user-password" minlength="6" maxlength="100" autocomplete="new-password">
+                <small class="user-form-hint">Mínimo de 6 caracteres.</small>
+            </div>
+
+            <p class="user-form-note" id="user-password-note" hidden>
+                A API não permite trocar a senha na edição.
+            </p>
 
             <div class="user-modal-actions">
 
@@ -269,7 +265,7 @@
                     class="user-save-button"
                     id="save-user-button"
                 >
-                    Salvar Usuário
+                    Salvar
                 </button>
 
             </div>

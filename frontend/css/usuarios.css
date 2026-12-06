@@ -533,3 +533,76 @@
         justify-content: flex-end;
     }
 }
+
+
+/* Estados ligados à API */
+
+.user-form-field select {
+    width: 100%;
+    height: 36px;
+    padding: 0 10px;
+    border: 1px solid #e1e5ec;
+    border-radius: 5px;
+    outline: none;
+    background: #fff;
+    color: #303849;
+    font-size: 11px;
+}
+
+.user-form-field select:focus {
+    border-color: #793cf2;
+}
+
+.user-form-hint {
+    font-size: 9px;
+    color: #8a93a1;
+}
+
+.user-form-note {
+    margin: -4px 0 12px;
+    padding: 8px 10px;
+    font-size: 10px;
+    color: #175cd3;
+    background: #eff8ff;
+    border: 1px solid #b2ddff;
+    border-radius: 5px;
+}
+
+.user-type-badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #475467;
+    background: #f1f3f7;
+}
+
+.user-type-badge.admin {
+    color: #6d28d9;
+    background: #f3edff;
+}
+
+.user-you {
+    margin-left: 4px;
+    font-style: normal;
+    font-size: 9px;
+    font-weight: 400;
+    color: #8a93a1;
+}
+
+.user-action-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}
+
+.user-save-button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.users-loading td {
+    height: 70px;
+    text-align: center !important;
+    color: #8a93a1;
+}

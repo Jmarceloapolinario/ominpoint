@@ -9,6 +9,17 @@ from services.caixaService import caixaService
 router = APIRouter(prefix="/caixa", tags=["Caixa"])
 
 
+def caixa_publico(caixa: models.Caixa) -> dict:
+    """Dados do caixa sem o hash da senha."""
+    return {
+        "id": caixa.id,
+        "nome": caixa.nome,
+        "login": caixa.login,
+        "usuario_id": caixa.usuario_id,
+        "dataCriacao": caixa.dataCriacao,
+    }
+
+
 @router.post("/cadastrar" ,response_model=caixaSchema.CaixaResponse)
 def cadastrar_caixa(caixa: caixaSchema.CaixaCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
     if current_user.tipo != "admin" and current_user.tipo != "empresa":
@@ -34,7 +45,7 @@ def listar_caixa(skip: int = 0, limit: int = 100, db: Session = Depends(get_db),
      service = caixaService(db, current_user.id)
      try:
         listar_caixa = service.get_all(skip=skip, limit=limit)
-        return listar_caixa
+        return [caixa_publico(c) for c in listar_caixa]
      except Exception as e:
         raise HTTPException(status_code=500, detail="Erro interno ao buscar o caixa")
 
@@ -45,7 +56,7 @@ def alterar_caixa(id: int , caixa: caixaSchema.CaixaBase ,db: Session = Depends(
     service = caixaService(db, current_user.id)
     try:
         novo_caixa = service.alterar_caixa(id,caixa)
-        return novo_caixa
+        return caixa_publico(novo_caixa) if novo_caixa else None
     except ValueError as e:
             raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:

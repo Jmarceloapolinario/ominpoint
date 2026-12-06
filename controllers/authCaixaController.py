@@ -28,7 +28,7 @@ def login(
     )
 
   
-  access_token = securityCaixa.create_access_token(data={"sub": user.login})
+  access_token = securityCaixa.create_access_token(data={"sub": user.login, "escopo": "caixa"})
   return {"access_token": access_token, "token_type": "bearer"}
 
 
