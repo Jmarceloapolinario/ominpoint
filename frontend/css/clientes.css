@@ -515,3 +515,37 @@
         padding: 0 10px;
     }
 }
+
+
+/* Estados ligados à API */
+
+.client-debt {
+    font-weight: 700;
+    color: #b42318;
+}
+
+.client-debt.zero {
+    font-weight: 400;
+    color: #87909e;
+}
+
+.client-form-hint {
+    font-size: 9px;
+    color: #8a93a1;
+}
+
+.client-form-field input:disabled {
+    color: #697386;
+    background: #f5f6f8;
+}
+
+.client-save-button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.clients-loading td {
+    height: 70px;
+    text-align: center !important;
+    color: #8a93a1;
+}
