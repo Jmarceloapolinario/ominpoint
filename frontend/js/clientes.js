@@ -1,11 +1,27 @@
+/*
+ * Tela de clientes, ligada à API:
+ *   GET    /clientes/listar
+ *   POST   /clientes/cadastro
+ *   PUT    /clientes/alterar/{id}
+ *   DELETE /clientes/delete/{id}
+ *
+ * Campos da API: nome, telefone, endereço, dívida (fiado) e prazo da dívida.
+ * Todos são obrigatórios no cadastro e na alteração. A API não aceita dois
+ * clientes com o mesmo nome na mesma empresa.
+ */
 document.addEventListener("DOMContentLoaded", function () {
+
+    const LIMITE_LISTAGEM = 1000;
+    const itemsPerPage = 10;
 
     const tableBody = document.getElementById("clients-table-body");
     const searchInput = document.getElementById("client-search");
-    const statusFilter = document.getElementById("client-status-filter");
+    const debtFilter = document.getElementById("client-debt-filter");
 
     const resultCount = document.getElementById("clients-result-count");
     const emptyMessage = document.getElementById("clients-empty");
+    const emptyTitle = document.getElementById("clients-empty-title");
+    const emptyText = document.getElementById("clients-empty-text");
 
     const modal = document.getElementById("client-modal");
     const form = document.getElementById("client-form");
@@ -22,63 +38,39 @@ document.addEventListener("DOMContentLoaded", function () {
     const nextButton = document.getElementById("next-page");
     const pageNumbers = document.getElementById("page-numbers");
 
+    const idInput = document.getElementById("client-id");
+    const nameInput = document.getElementById("client-name");
+    const phoneInput = document.getElementById("client-phone");
+    const debtInput = document.getElementById("client-debt");
+    const addressInput = document.getElementById("client-address");
+    const deadlineInput = document.getElementById("client-deadline");
+
     const toast = document.getElementById("clients-toast");
 
-    let clients = [
-        {
-            id: 1,
-            name: "Maria Souza Santos",
-            cpf: "123.456.789-01",
-            phone: "(11) 98765-4321",
-            email: "maria.souza@gmail.com",
-            status: "ativo"
-        },
-        {
-            id: 2,
-            name: "João Pedro Pereira",
-            cpf: "987.654.321-02",
-            phone: "(11) 99876-5432",
-            email: "joao.pedro@hotmail.com",
-            status: "ativo"
-        },
-        {
-            id: 3,
-            name: "Ana Beatriz Costa",
-            cpf: "456.789.123-03",
-            phone: "(21) 97654-3210",
-            email: "ana.beatriz@yahoo.com",
-            status: "ativo"
-        },
-        {
-            id: 4,
-            name: "Carlos Eduardo Oliveira",
-            cpf: "321.654.987-04",
-            phone: "(19) 98877-6655",
-            email: "cadu.oliveira@outlook.com",
-            status: "ativo"
-        },
-        {
-            id: 5,
-            name: "Juliana Mendes Souza",
-            cpf: "654.321.987-05",
-            phone: "(31) 99122-3344",
-            email: "juliana.mendes@gmail.com",
-            status: "ativo"
-        },
-        {
-            id: 6,
-            name: "Roberto Silva Campos",
-            cpf: "789.321.654-06",
-            phone: "(11) 97111-2233",
-            email: "roberto.campos@live.com",
-            status: "ativo"
-        }
-    ];
-
-    let nextId = 7;
+    let clients = [];
+    let loadError = null;
     let currentPage = 1;
 
-    const itemsPerPage = 10;
+    function fromApi(item) {
+        return {
+            id: item.id,
+            name: item.nome || "",
+            phone: item.telefone || "",
+            address: item.endereco || "",
+            debt: Number(item.divida) || 0,
+            deadline: item.prazoDivida || ""
+        };
+    }
+
+    function toApi(client) {
+        return {
+            nome: client.name,
+            telefone: client.phone,
+            endereco: client.address,
+            divida: client.debt,
+            prazoDivida: client.deadline
+        };
+    }
 
     function escapeHTML(value) {
         return String(value).replace(/[&<>"']/g, function (character) {
@@ -94,6 +86,13 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    function formatCurrency(value) {
+        return Number(value).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
     function showToast(message) {
 
         toast.textContent = message;
@@ -103,7 +102,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         showToast.timeout = setTimeout(function () {
             toast.classList.remove("show");
-        }, 2500);
+        }, 3000);
     }
 
     function refreshIcons() {
@@ -111,16 +110,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if (window.lucide) {
             window.lucide.createIcons();
         }
-    }
-
-    function formatCPF(value) {
-
-        const numbers = value.replace(/\D/g, "").slice(0, 11);
-
-        return numbers
-            .replace(/(\d{3})(\d)/, "$1.$2")
-            .replace(/(\d{3})(\d)/, "$1.$2")
-            .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
     }
 
     function formatPhone(value) {
@@ -141,24 +130,47 @@ document.addEventListener("DOMContentLoaded", function () {
     function getFilteredClients() {
 
         const searchTerm = searchInput.value.trim().toLowerCase();
-        const selectedStatus = statusFilter.value;
+        const searchDigits = searchTerm.replace(/\D/g, "");
+        const selectedFilter = debtFilter.value;
 
         return clients.filter(function (client) {
 
             const matchesSearch =
                 client.name.toLowerCase().includes(searchTerm) ||
-                client.cpf.includes(searchTerm) ||
-                client.phone.includes(searchTerm);
+                client.address.toLowerCase().includes(searchTerm) ||
+                client.phone.toLowerCase().includes(searchTerm) ||
+                (searchDigits.length > 0 && client.phone.replace(/\D/g, "").includes(searchDigits));
 
-            const matchesStatus =
-                selectedStatus === "todos" ||
-                client.status === selectedStatus;
+            const matchesFilter =
+                selectedFilter === "todos" ||
+                (selectedFilter === "com-divida" && client.debt > 0) ||
+                (selectedFilter === "sem-divida" && client.debt <= 0);
 
-            return matchesSearch && matchesStatus;
+            return matchesSearch && matchesFilter;
         });
     }
 
+    function showTableMessage(message) {
+        tableBody.innerHTML = `
+            <tr class="clients-loading">
+                <td colspan="6">${escapeHTML(message)}</td>
+            </tr>
+        `;
+        emptyMessage.hidden = true;
+    }
+
     function renderClients() {
+
+        if (loadError) {
+            tableBody.innerHTML = "";
+            emptyTitle.textContent = "Não foi possível carregar os clientes";
+            emptyText.textContent = loadError;
+            emptyMessage.hidden = false;
+            resultCount.textContent = "";
+            renderPagination(1);
+            refreshIcons();
+            return;
+        }
 
         const filteredClients = getFilteredClients();
 
@@ -187,14 +199,17 @@ document.addEventListener("DOMContentLoaded", function () {
             row.innerHTML = `
                 <td>${escapeHTML(client.name)}</td>
 
-                <td>${escapeHTML(client.cpf)}</td>
+                <td>${client.phone ? escapeHTML(client.phone) : "—"}</td>
 
-                <td>${escapeHTML(client.phone)}</td>
+                <td>${client.address ? escapeHTML(client.address) : "—"}</td>
 
-                <td>${client.email
-                    ? escapeHTML(client.email)
-                    : "—"
-                }</td>
+                <td>
+                    <span class="client-debt ${client.debt > 0 ? "" : "zero"}">
+                        ${formatCurrency(client.debt)}
+                    </span>
+                </td>
+
+                <td>${client.debt > 0 && client.deadline ? escapeHTML(client.deadline) : "—"}</td>
 
                 <td>
                     <div class="client-actions">
@@ -205,7 +220,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             data-action="view"
                             data-id="${client.id}"
                             title="Visualizar cliente"
-                            aria-label="Visualizar cliente"
+                            aria-label="Visualizar ${escapeHTML(client.name)}"
                         >
                             <i data-lucide="eye"></i>
                         </button>
@@ -216,7 +231,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             data-action="edit"
                             data-id="${client.id}"
                             title="Editar cliente"
-                            aria-label="Editar cliente"
+                            aria-label="Editar ${escapeHTML(client.name)}"
                         >
                             <i data-lucide="pencil"></i>
                         </button>
@@ -227,7 +242,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             data-action="delete"
                             data-id="${client.id}"
                             title="Excluir cliente"
-                            aria-label="Excluir cliente"
+                            aria-label="Excluir ${escapeHTML(client.name)}"
                         >
                             <i data-lucide="trash-2"></i>
                         </button>
@@ -239,6 +254,12 @@ document.addEventListener("DOMContentLoaded", function () {
             tableBody.appendChild(row);
         });
 
+        emptyTitle.textContent = clients.length
+            ? "Nenhum cliente encontrado"
+            : "Nenhum cliente cadastrado";
+        emptyText.textContent = clients.length
+            ? "Tente buscar por outro nome, telefone ou endereço."
+            : "Clique em \"Novo Cliente\" para cadastrar o primeiro.";
         emptyMessage.hidden = filteredClients.length > 0;
 
         if (filteredClients.length === 0) {
@@ -253,8 +274,13 @@ document.addEventListener("DOMContentLoaded", function () {
                 filteredClients.length
             );
 
+            const totalDebt = filteredClients.reduce(function (sum, client) {
+                return sum + Math.max(client.debt, 0);
+            }, 0);
+
             resultCount.textContent =
-                `Mostrando ${firstRecord} a ${lastRecord} de ${filteredClients.length} registros`;
+                `Mostrando ${firstRecord} a ${lastRecord} de ${filteredClients.length} registros · ` +
+                `Fiado total: ${formatCurrency(totalDebt)}`;
         }
 
         renderPagination(totalPages);
@@ -311,11 +337,31 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    async function loadClients() {
+
+        try {
+            const data = await OmniAPI.get(`/clientes/listar?limit=${LIMITE_LISTAGEM}`);
+            clients = (Array.isArray(data) ? data : []).map(fromApi);
+            loadError = null;
+        } catch (error) {
+            clients = [];
+            loadError = error.message;
+        }
+
+        renderClients();
+    }
+
+    function findClient(id) {
+        return clients.find(function (client) {
+            return client.id === id;
+        });
+    }
+
     function openModal(client = null, mode = "create") {
 
         form.reset();
-
-        document.getElementById("client-id").value = "";
+        idInput.value = "";
+        debtInput.value = "0";
 
         const inputs = form.querySelectorAll("input:not([type='hidden']), select");
 
@@ -324,6 +370,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         saveButton.hidden = false;
+        saveButton.disabled = false;
 
         if (mode === "create") {
 
@@ -335,12 +382,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } else if (client) {
 
-            document.getElementById("client-id").value = client.id;
-            document.getElementById("client-name").value = client.name;
-            document.getElementById("client-cpf").value = client.cpf;
-            document.getElementById("client-phone").value = client.phone;
-            document.getElementById("client-email").value = client.email;
-            document.getElementById("client-status").value = client.status;
+            idInput.value = client.id;
+            nameInput.value = client.name;
+            phoneInput.value = client.phone;
+            debtInput.value = client.debt;
+            addressInput.value = client.address;
+            deadlineInput.value = client.deadline;
 
             if (mode === "view") {
 
@@ -368,7 +415,7 @@ document.addEventListener("DOMContentLoaded", function () {
         refreshIcons();
 
         if (mode !== "view") {
-            document.getElementById("client-name").focus();
+            nameInput.focus();
         }
     }
 
@@ -382,6 +429,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         saveButton.hidden = false;
+        saveButton.disabled = false;
     }
 
     openButton.addEventListener("click", function () {
@@ -405,88 +453,113 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    const cpfInput = document.getElementById("client-cpf");
-    const phoneInput = document.getElementById("client-phone");
-
-    cpfInput.addEventListener("input", function () {
-        cpfInput.value = formatCPF(cpfInput.value);
-    });
-
     phoneInput.addEventListener("input", function () {
         phoneInput.value = formatPhone(phoneInput.value);
     });
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
-        const id = document.getElementById("client-id").value;
+        const id = idInput.value ? Number(idInput.value) : null;
 
-        const name = document.getElementById("client-name").value.trim();
-        const cpf = document.getElementById("client-cpf").value.trim();
-        const phone = document.getElementById("client-phone").value.trim();
-        const email = document.getElementById("client-email").value.trim();
-        const status = document.getElementById("client-status").value;
-
-        const cpfNumbers = cpf.replace(/\D/g, "");
-        const phoneNumbers = phone.replace(/\D/g, "");
-
-        if (!name || cpfNumbers.length !== 11 || phoneNumbers.length < 10) {
-            showToast("Confira o nome, CPF e telefone informados.");
-            return;
-        }
-
-        const duplicatedCPF = clients.some(function (client) {
-
-            return client.cpf.replace(/\D/g, "") === cpfNumbers &&
-                String(client.id) !== id;
-        });
-
-        if (duplicatedCPF) {
-            showToast("Já existe um cliente cadastrado com esse CPF.");
-            return;
-        }
-
-        const clientData = {
-            name: name,
-            cpf: cpf,
-            phone: phone,
-            email: email,
-            status: status
+        const client = {
+            name: nameInput.value.trim(),
+            phone: phoneInput.value.trim(),
+            address: addressInput.value.trim(),
+            debt: Number(debtInput.value),
+            deadline: deadlineInput.value.trim()
         };
 
-        if (id) {
-
-            const index = clients.findIndex(function (client) {
-                return client.id === Number(id);
-            });
-
-            if (index !== -1) {
-
-                clients[index] = {
-                    ...clients[index],
-                    ...clientData
-                };
-            }
-
-            showToast("Cliente atualizado com sucesso!");
-
-        } else {
-
-            clients.push({
-                id: nextId++,
-                ...clientData
-            });
-
-            showToast("Cliente cadastrado com sucesso!");
+        if (client.name.length < 3) {
+            showToast("O nome precisa ter pelo menos 3 caracteres.");
+            return;
         }
 
-        currentPage = 1;
+        if (client.phone.replace(/\D/g, "").length < 10) {
+            showToast("Informe o telefone com DDD.");
+            return;
+        }
 
-        closeModal();
-        renderClients();
+        if (client.address.length < 3) {
+            showToast("O endereço precisa ter pelo menos 3 caracteres.");
+            return;
+        }
+
+        if (debtInput.value === "" || !Number.isFinite(client.debt) || client.debt < 0) {
+            showToast("Informe uma dívida válida (0 se não houver).");
+            return;
+        }
+
+        if (client.deadline.length < 3) {
+            showToast("Informe o prazo para pagamento (ex.: 30 dias).");
+            return;
+        }
+
+        const duplicatedName = clients.some(function (item) {
+            return item.name.toLowerCase() === client.name.toLowerCase() && item.id !== id;
+        });
+
+        if (duplicatedName) {
+            showToast("Já existe um cliente com esse nome.");
+            return;
+        }
+
+        saveButton.disabled = true;
+
+        try {
+
+            if (id) {
+                const updated = await OmniAPI.put(`/clientes/alterar/${id}`, toApi(client));
+
+                if (!updated) {
+                    throw new Error("Cliente não encontrado. Ele pode ter sido excluído.");
+                }
+
+                showToast("Cliente atualizado com sucesso!");
+            } else {
+                await OmniAPI.post("/clientes/cadastro", toApi(client));
+                currentPage = 1;
+                showToast("Cliente cadastrado com sucesso!");
+            }
+
+            closeModal();
+            await loadClients();
+
+        } catch (error) {
+            showToast(error.message);
+            saveButton.disabled = false;
+        }
     });
 
+    async function deleteClient(client) {
+
+        const debtWarning = client.debt > 0
+            ? `\n\nAtenção: este cliente tem ${formatCurrency(client.debt)} em fiado.`
+            : "";
+
+        const confirmed = window.confirm(
+            `Deseja realmente excluir o cliente ${client.name}?${debtWarning}`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const result = await OmniAPI.delete(`/clientes/delete/${client.id}`);
+
+            if (!result) {
+                throw new Error("Cliente não encontrado. Ele pode já ter sido excluído.");
+            }
+
+            showToast("Cliente excluído com sucesso!");
+        } catch (error) {
+            showToast(error.message);
+        }
+
+        await loadClients();
+    }
 
     tableBody.addEventListener("click", function (event) {
 
@@ -496,40 +569,20 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const action = actionButton.dataset.action;
-        const clientId = Number(actionButton.dataset.id);
-
-        const client = clients.find(function (item) {
-            return item.id === clientId;
-        });
+        const client = findClient(Number(actionButton.dataset.id));
 
         if (!client) {
             return;
         }
 
+        const action = actionButton.dataset.action;
+
         if (action === "view") {
-
             openModal(client, "view");
-
         } else if (action === "edit") {
-
             openModal(client, "edit");
-
         } else if (action === "delete") {
-
-            const confirmed = confirm(
-                `Deseja realmente excluir o cliente ${client.name}?`
-            );
-
-            if (confirmed) {
-
-                clients = clients.filter(function (item) {
-                    return item.id !== clientId;
-                });
-
-                renderClients();
-                showToast("Cliente excluído com sucesso!");
-            }
+            deleteClient(client);
         }
     });
 
@@ -539,13 +592,14 @@ document.addEventListener("DOMContentLoaded", function () {
         renderClients();
     });
 
-    statusFilter.addEventListener("change", function () {
+    debtFilter.addEventListener("change", function () {
 
         currentPage = 1;
         renderClients();
     });
 
-    renderClients();
+    showTableMessage("Carregando clientes...");
     refreshIcons();
+    loadClients();
 
 });
