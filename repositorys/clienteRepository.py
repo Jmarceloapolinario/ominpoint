@@ -17,6 +17,13 @@ class ClienteRepository(BaseRepository):
              .limit(limit)
              .all())
 
+    def get_by_id(self, id: int) -> Optional[Cliente]:
+        # Sobrescreve o get_by_id do BaseRepository, que não filtra por empresa:
+        # sem isso, alterar/excluir pelo id alcançava clientes de outras empresas.
+        return (self.db.query(Cliente)
+                    .filter(Cliente.id == id, Cliente.usuario_id == self.usuario_id)
+                    .first())
+
     def get_by_nome(self, nome:str) -> Optional[Cliente]:
         return (self.db.query(Cliente)
                     .filter(Cliente.nome == nome, Cliente.usuario_id == self.usuario_id)

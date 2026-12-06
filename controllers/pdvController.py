@@ -8,6 +8,15 @@ from services.PdvService import PdvService
 
 router = APIRouter(prefix="/pdv", tags=["PDV"])
 
+@router.get("/produtos")
+def listar_produtos(skip: int = 0, limit: int = 1000, db: Session = Depends(get_db), current_user: models.Caixa = Depends(securityCaixa.get_current_user),):
+    """Catálogo do caixa: os produtos da empresa dona do caixa logado."""
+    service = PdvService(db, current_user.usuario_id)
+    try:
+        return service.listar_produtos(skip=skip, limit=limit)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail="Erro interno ao buscar os produtos")
+
 @router.post("/venda")
 def realizar_venda(venda: VendaRequestSchema, db: Session = Depends(get_db), current_user: models.Caixa = Depends(securityCaixa.get_current_user),):
 

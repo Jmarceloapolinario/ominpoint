@@ -83,7 +83,7 @@
 
             <div class="header-title">
                 <h1>Gestão de Clientes</h1>
-                <p>Cadastre novos clientes e acompanhe o histórico de compras.</p>
+                <p>Cadastre clientes e acompanhe o fiado de cada um.</p>
             </div>
 
             <div class="header-actions">
@@ -113,7 +113,7 @@
                     <input
                         type="search"
                         id="client-search"
-                        placeholder="Buscar por Nome, CPF ou Telefone..."
+                        placeholder="Buscar por nome, telefone ou endereço..."
                         aria-label="Buscar clientes"
                     >
                 </div>
@@ -121,10 +121,10 @@
                 <div class="clients-filter">
                     <i data-lucide="filter"></i>
 
-                    <select id="client-status-filter" aria-label="Filtrar clientes por estado">
-                        <option value="todos">Todos os Estados</option>
-                        <option value="ativo">Ativos</option>
-                        <option value="inativo">Inativos</option>
+                    <select id="client-debt-filter" aria-label="Filtrar clientes por dívida">
+                        <option value="todos">Todos os clientes</option>
+                        <option value="com-divida">Com dívida</option>
+                        <option value="sem-divida">Sem dívida</option>
                     </select>
                 </div>
 
@@ -143,10 +143,11 @@
 
                         <thead>
                             <tr>
-                                <th>Nome Completo</th>
-                                <th>CPF</th>
+                                <th>Nome</th>
                                 <th>Telefone</th>
-                                <th>E-mail</th>
+                                <th>Endereço</th>
+                                <th>Dívida</th>
+                                <th>Prazo</th>
                                 <th class="actions-heading">Ações</th>
                             </tr>
                         </thead>
@@ -158,8 +159,8 @@
 
                     <div class="clients-empty" id="clients-empty" hidden>
                         <i data-lucide="users"></i>
-                        <strong>Nenhum cliente encontrado</strong>
-                        <span>Tente buscar por outro nome, CPF ou telefone.</span>
+                        <strong id="clients-empty-title">Nenhum cliente encontrado</strong>
+                        <span id="clients-empty-text">Tente buscar por outro nome, telefone ou endereço.</span>
                     </div>
 
                 </div>
@@ -167,7 +168,7 @@
                 <div class="clients-table-footer">
 
                     <span id="clients-result-count">
-                        Mostrando 1 a 6 de 6 registros
+                        Carregando clientes...
                     </span>
 
                     <div class="clients-pagination" id="clients-pagination">
@@ -221,27 +222,18 @@
             <input type="hidden" id="client-id">
 
             <div class="client-form-field">
-                <label for="client-name">Nome completo</label>
+                <label for="client-name">Nome</label>
                 <input
                     type="text"
                     id="client-name"
-                    placeholder="Digite o nome completo"
+                    placeholder="Digite o nome do cliente"
+                    minlength="3"
+                    maxlength="100"
                     required
                 >
             </div>
 
             <div class="client-form-row">
-
-                <div class="client-form-field">
-                    <label for="client-cpf">CPF</label>
-                    <input
-                        type="text"
-                        id="client-cpf"
-                        placeholder="000.000.000-00"
-                        maxlength="14"
-                        required
-                    >
-                </div>
 
                 <div class="client-form-field">
                     <label for="client-phone">Telefone</label>
@@ -254,23 +246,43 @@
                     >
                 </div>
 
+                <div class="client-form-field">
+                    <label for="client-debt">Dívida (R$)</label>
+                    <input
+                        type="number"
+                        id="client-debt"
+                        min="0"
+                        step="0.01"
+                        value="0"
+                        required
+                    >
+                </div>
+
             </div>
 
             <div class="client-form-field">
-                <label for="client-email">E-mail</label>
+                <label for="client-address">Endereço</label>
                 <input
-                    type="email"
-                    id="client-email"
-                    placeholder="exemplo@email.com"
+                    type="text"
+                    id="client-address"
+                    placeholder="Rua, número e bairro"
+                    minlength="3"
+                    maxlength="100"
+                    required
                 >
             </div>
 
             <div class="client-form-field">
-                <label for="client-status">Estado</label>
-                <select id="client-status">
-                    <option value="ativo">Ativo</option>
-                    <option value="inativo">Inativo</option>
-                </select>
+                <label for="client-deadline">Prazo para pagamento</label>
+                <input
+                    type="text"
+                    id="client-deadline"
+                    placeholder="Ex.: 30 dias"
+                    minlength="3"
+                    maxlength="100"
+                    required
+                >
+                <small class="client-form-hint">Prazo combinado para quitar o fiado.</small>
             </div>
 
             <div class="client-modal-actions">
