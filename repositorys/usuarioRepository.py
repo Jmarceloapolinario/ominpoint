@@ -35,6 +35,9 @@ class UsuarioRepository(BaseRepository):
             instance = self.get_by_id(id)
             if not instance:
                 return None
+            novo_login = kwargs.get("login")
+            if novo_login and novo_login != instance.login and self.exists_by_login(novo_login):
+                raise ValueError(f"Login '{novo_login}' já está em uso")
             for key, value in kwargs.items():
                 if hasattr(instance,key):
                     setattr(instance,key,value)

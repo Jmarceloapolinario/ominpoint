@@ -48,6 +48,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    /* Para a empresa, a tela de usuários gerencia os caixas dela. */
+    if (perfil === "usuario" && sessao.tipo === "empresa") {
+        const itemUsuarios = document.querySelector('.menu a.menu-item[href="usuarios.html"] span');
+        if (itemUsuarios) itemUsuarios.textContent = "Caixas";
+    }
+
     const acoes = document.querySelector(".header-actions");
 
     if (acoes) {

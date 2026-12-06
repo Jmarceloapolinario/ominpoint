@@ -50,7 +50,8 @@ def get_current_user(
   try:
     payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
     login: str = payload.get("sub")
-    if login is None:
+    # Só aceita tokens emitidos pelo login de caixa (/authCaixa/login).
+    if login is None or payload.get("escopo") != "caixa":
       raise credentials_exception
   except JWTError:
     raise credentials_exception

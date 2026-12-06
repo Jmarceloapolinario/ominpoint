@@ -12,7 +12,7 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
 @router.post("/register")
 def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user),):
-  if current_user.tipo != "admin" and "empresa":
+  if current_user.tipo not in ("admin", "empresa"):
     raise HTTPException(status_code=401, detail="Usuario não autorizado")
   if current_user.tipo == "empresa":
     if user.tipo != "caixa":
@@ -43,14 +43,14 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
   db.add(new_user)
   db.commit()
   db.refresh(new_user)
-  user_response = models.Usuario(
-      nome=user.nome,
-      tipo=user.tipo,
-      login=user.login,
-      email=user.email,
-      dataCriacao=datetime.utcnow(),
-  )
-  return user_response
+  return {
+      "id": new_user.id,
+      "nome": new_user.nome,
+      "tipo": new_user.tipo,
+      "login": new_user.login,
+      "email": new_user.email,
+      "dataCriacao": new_user.dataCriacao,
+  }
 
 
 @router.post("/login")
@@ -72,7 +72,7 @@ def login(
     )
 
   
-  access_token = security.create_access_token(data={"sub": user.login})
+  access_token = security.create_access_token(data={"sub": user.login, "escopo": "usuario"})
   return {"access_token": access_token, "token_type": "bearer"}
 
 @router.get("/me")
