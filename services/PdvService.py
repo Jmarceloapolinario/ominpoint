@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Session
-from datetime import datetime
+from config.horario import agora
 
 
 from repositorys import (
@@ -51,7 +51,7 @@ class PdvService:
             movimentacao = self.movimentacao_repo.create(
                 valor = soma,
                 tipo="SAIDA_VENDA",
-                dataHora=datetime.now(),
+                dataHora=agora(),
                 usuario_id=usuario_id
             )
 
