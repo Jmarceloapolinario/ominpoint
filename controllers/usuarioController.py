@@ -17,6 +17,7 @@ def usuario_publico(usuario: models.Usuario) -> dict:
         "tipo": usuario.tipo,
         "login": usuario.login,
         "email": usuario.email,
+        "telefone": usuario.telefone,
         "dataCriacao": usuario.dataCriacao,
     }
 

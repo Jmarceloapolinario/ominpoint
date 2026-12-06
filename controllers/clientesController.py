@@ -5,6 +5,10 @@ from schemas.clienteSchema import ClienteBase
 import models
 from config import security
 from services.clienteService import clienteService
+from repositorys.clienteRepository import ClienteRepository
+from config.telefone import chave_telefone
+from services.botService import cliente_publico
+from services.notificacaoService import NotificacaoIndisponivel, enviar_evento
 
 router = APIRouter(prefix="/clientes", tags=["Clientes"])
 
@@ -85,3 +89,32 @@ def delete_cliente(id: int, db: Session = Depends(get_db), current_user: models.
         raise HTTPException(status_code=400, detail=str(e))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+@router.post("/{id}/cobrar")
+def cobrar_cliente(id: int, db: Session = Depends(get_db), current_user: models.Usuario = Depends(security.get_current_user)):
+    """Pede ao n8n para mandar um lembrete de fiado pelo WhatsApp.
+
+    Só para clientes que já falaram com a loja pelo WhatsApp: o bot roda num
+    número pessoal e não deve mandar cobrança para quem nunca o procurou.
+    """
+    if current_user.tipo not in ("admin", "empresa"):
+        raise HTTPException(status_code=401, detail="Usuario não autorizado")
+    cliente = ClienteRepository(db, current_user.id).get_by_id(id)
+    if not cliente:
+        raise HTTPException(status_code=404, detail="Cliente não encontrado")
+    if not cliente.divida or cliente.divida <= 0:
+        raise HTTPException(status_code=400, detail="Esse cliente não tem dívida em aberto.")
+    if not chave_telefone(cliente.telefone):
+        raise HTTPException(status_code=400, detail="Cadastre um telefone com DDD para cobrar pelo WhatsApp.")
+    if not cliente.whatsappEm:
+        raise HTTPException(status_code=400, detail="Esse cliente ainda não falou com a loja pelo WhatsApp; a cobrança só vai para quem já mandou mensagem.")
+
+    try:
+        resposta = enviar_evento({
+            "evento": "cobranca",
+            "loja": {"id": current_user.id, "nome": current_user.nome},
+            "cliente": cliente_publico(cliente),
+        })
+    except NotificacaoIndisponivel as erro:
+        raise HTTPException(status_code=502, detail=str(erro))
+    return {"status": "enviado", "mensagem": resposta.get("mensagem") or "Cobrança enviada pelo WhatsApp."}

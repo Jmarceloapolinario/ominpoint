@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date
+from sqlalchemy import Column, Integer, String, Date, DateTime
 from sqlalchemy.orm import relationship # ADICIONADO: Importação do relationship
 from config.configBd import Base
 
@@ -12,6 +12,10 @@ class Usuario(Base):
     login = Column("login", String, nullable=True)
     senha = Column("senha", String, nullable=True)
     dataCriacao = Column("data_criacao", Date, nullable=True)
+    # WhatsApp do dono: o bot o reconhece e manda para ele os avisos da loja.
+    telefone = Column("telefone", String, nullable=True)
+    # Último login de gestão ou de um caixa da loja (define a loja que o bot atende).
+    ultimoAcesso = Column("ultimo_acesso", DateTime, nullable=True)
     
 
     estoque = relationship("Estoque", back_populates="usuario")

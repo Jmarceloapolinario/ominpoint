@@ -6,6 +6,7 @@ import models
 from schemas import usuarioSchema, tokenSchema
 from config import security
 from config.configBd import get_db
+from config.horario import agora
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
 
@@ -37,6 +38,7 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
       login=user.login,
       senha=hashed_password,  
       email=user.email,
+      telefone=user.telefone,
       dataCriacao=datetime.utcnow(),
   )
 
@@ -49,6 +51,7 @@ def register(user: usuarioSchema.UsuarioCreate, db: Session = Depends(get_db), c
       "tipo": new_user.tipo,
       "login": new_user.login,
       "email": new_user.email,
+      "telefone": new_user.telefone,
       "dataCriacao": new_user.dataCriacao,
   }
 
@@ -72,6 +75,10 @@ def login(
     )
 
   
+  # A loja do último login é a que o bot do WhatsApp atende.
+  user.ultimoAcesso = agora()
+  db.commit()
+
   access_token = security.create_access_token(data={"sub": user.login, "escopo": "usuario"})
   return {"access_token": access_token, "token_type": "bearer"}
 
@@ -83,4 +90,5 @@ def usuario_logado(current_user: models.Usuario = Depends(security.get_current_u
       "tipo": current_user.tipo,
       "login": current_user.login,
       "email": current_user.email,
+      "telefone": current_user.telefone,
   }

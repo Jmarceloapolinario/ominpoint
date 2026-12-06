@@ -6,6 +6,7 @@ import models
 from schemas import caixaSchema, tokenSchema
 from config import securityCaixa
 from config.configBd import get_db
+from config.horario import agora
 
 router = APIRouter(prefix="/authCaixa", tags=["Autenticação do Caixa"])
 
@@ -28,6 +29,12 @@ def login(
     )
 
   
+  # A loja do último login é a que o bot do WhatsApp atende.
+  loja = db.get(models.Usuario, user.usuario_id)
+  if loja:
+      loja.ultimoAcesso = agora()
+      db.commit()
+
   access_token = securityCaixa.create_access_token(data={"sub": user.login, "escopo": "caixa"})
   return {"access_token": access_token, "token_type": "bearer"}
 

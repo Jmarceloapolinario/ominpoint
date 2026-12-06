@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 from config.horario import agora
+from config.ambiente import ESTOQUE_LIMITE_ALERTA
 
 
 from repositorys import (
@@ -19,6 +20,7 @@ class PdvService:
 
     def realizar_venda(self, usuario_id: int, itens_venda: list[dict]):
         soma = 0
+        estoque_baixo = []
 
         if not itens_venda:
             raise ValueError("A venda precisa ter pelo menos um item.")
@@ -44,7 +46,13 @@ class PdvService:
                     raise ValueError(f"Estoque insuficiente para o codigoBarra {codigoBarra}.")
 
                 soma += (estoque_atual.preco * qtd_vendida)
+                antes = estoque_atual.quantidade
                 estoque_atual.quantidade -= qtd_vendida
+                depois = estoque_atual.quantidade
+
+                # Avisa só quando o produto cruza o limite (ou zera), não a cada venda.
+                if antes > ESTOQUE_LIMITE_ALERTA >= depois or (depois == 0 < antes):
+                    estoque_baixo.append({"produto": estoque_atual.produto, "quantidade": depois})
 
 
             soma = round(soma, 2)
@@ -60,6 +68,7 @@ class PdvService:
                 "mensagem": "Venda realizada com sucesso!",
                 "venda_id": movimentacao.id,
                 "total": soma,
+                "estoque_baixo": estoque_baixo,
             }
 
         except Exception as e:

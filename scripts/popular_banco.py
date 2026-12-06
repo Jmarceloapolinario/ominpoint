@@ -5,7 +5,8 @@ projeto e dados de demonstração.
 Cada dono recebe:
   - um login de gestão (Usuario, tipo "admin");
   - um login de caixa com o mesmo nome (para entrar no PDV pelo perfil Caixa);
-  - uma loja própria com produtos, clientes e 30 dias de vendas.
+  - uma loja própria com produtos, clientes, 30 dias de vendas e algumas
+    encomendas feitas pelo WhatsApp.
 Os dados são separados por conta (usuario_id), por isso cada um tem a sua loja.
 
 Uso (na raiz do projeto, onde está o ominpoint.db que vai ser populado):
@@ -105,6 +106,17 @@ def codigo_de_barras(indice: int) -> str:
     return base + str((10 - soma % 10) % 10)
 
 
+# (cliente, [(índice do produto em PRODUTOS, quantidade)], status, horas atrás, retirada)
+ENCOMENDAS = [
+    (0, [(0, 1), (1, 2), (4, 1)], "pendente", 1, "Amanhã às 9h"),
+    (4, [(22, 2), (19, 1), (26, 6)], "pendente", 3, "Hoje às 18h"),
+    (2, [(9, 2), (10, 1), (17, 1)], "confirmada", 5, "Hoje às 17h"),
+    (7, [(27, 1), (28, 3), (30, 1)], "pronta", 20, "Quando puder passar"),
+    (10, [(5, 4), (34, 4)], "entregue", 30, None),
+    (12, [(23, 2)], "cancelada", 72, None),
+]
+
+
 def popular_loja(db, dono: models.Usuario, sorteio: random.Random) -> int:
     produtos = []
     for indice, (nome, preco, quantidade) in enumerate(PRODUTOS, start=1):
@@ -115,11 +127,32 @@ def popular_loja(db, dono: models.Usuario, sorteio: random.Random) -> int:
         produtos.append(produto)
     db.add_all(produtos)
 
+    clientes = []
     for indice, (nome, endereco, divida, prazo) in enumerate(CLIENTES, start=1):
-        db.add(models.Cliente(
+        cliente = models.Cliente(
             nome=nome, endereco=endereco, telefone=f"(85) 90000-{indice:04d}",
             divida=divida, prazoDivida=prazo, usuario_id=dono.id,
-        ))
+        )
+        clientes.append(cliente)
+    db.add_all(clientes)
+    db.flush()
+
+    for cliente_idx, itens, status, horas, retirada in ENCOMENDAS:
+        cliente = clientes[cliente_idx]
+        linhas = [(produtos[i], qtd) for i, qtd in itens]
+        criada = agora() - timedelta(hours=horas)
+        encomenda = models.Encomenda(
+            usuario_id=dono.id, cliente_id=cliente.id, nomeCliente=cliente.nome,
+            telefone=cliente.telefone, status=status, retirada=retirada, origem="whatsapp",
+            total=round(sum(p.preco * q for p, q in linhas), 2),
+            dataCriacao=criada, dataAtualizacao=None if status == "pendente" else criada + timedelta(minutes=40),
+        )
+        encomenda.itens = [
+            models.EncomendaItem(estoque_id=p.id, produto=p.produto, codigoBarra=p.codigoBarra,
+                                 quantidade=q, precoUnitario=p.preco)
+            for p, q in linhas
+        ]
+        db.add(encomenda)
 
     # Vendas dos últimos dias, no horário de Brasília, entre 7h e 21h.
     # Os valores saem de cestas com os preços reais do catálogo.
@@ -169,7 +202,8 @@ def main():
                 usuario_id=dono.id, dataCriacao=hoje,
             ))
             vendas = popular_loja(db, dono, random.Random(login))
-            print(f"{login}: admin + caixa, {len(PRODUTOS)} produtos, {len(CLIENTES)} clientes, {vendas} vendas")
+            print(f"{login}: admin + caixa, {len(PRODUTOS)} produtos, {len(CLIENTES)} clientes, "
+                  f"{vendas} vendas, {len(ENCOMENDAS)} encomendas")
 
         db.commit()
     finally:

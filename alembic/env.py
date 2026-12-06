@@ -15,7 +15,7 @@ from alembic import context
 from config.configBd import Base, SQLALCHEMY_DATABASE_URL
 
 # Importa TODOS os models explicitamente
-from models import Usuario, Cliente, Estoque, Movimentacao,Caixa
+from models import Usuario, Cliente, Estoque, Movimentacao,Caixa, Encomenda, EncomendaItem
 
 # Config do Alembic
 config = context.config

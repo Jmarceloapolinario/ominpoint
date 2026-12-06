@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 
-from controllers import authController, estoqueController, pdvController, usuarioController,clientesController,movimentacaoController,caixaController,authCaixaController,dashboardController
+from controllers import authController, estoqueController, pdvController, usuarioController,clientesController,movimentacaoController,caixaController,authCaixaController,dashboardController,botController,encomendaController
 
 app = FastAPI(
     title="API do PDV",
@@ -42,6 +42,8 @@ app.include_router(caixaController.router)
 app.include_router(authController.router)
 app.include_router(authCaixaController.router)
 app.include_router(dashboardController.router)
+app.include_router(botController.router)
+app.include_router(encomendaController.router)
 
 BASE_DIR = Path(__file__).resolve().parent
 FRONTEND_DIR = BASE_DIR / "frontend"
