@@ -1,13 +1,15 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 import os
-from dotenv import load_dotenv
-
-load_dotenv()
+from pathlib import Path
 
 
 
-SQLALCHEMY_DATABASE_URL = "sqlite:///ominpoint.db"
+
+# Caminho absoluto: o banco é sempre o ominpoint.db da raiz do projeto,
+# não importa de qual pasta a API (ou o alembic) for iniciada.
+RAIZ = Path(__file__).resolve().parent.parent
+SQLALCHEMY_DATABASE_URL = f"sqlite:///{(RAIZ / 'ominpoint.db').as_posix()}"
 
 # Engine do SQLAlchemy - SEM connect_args para PostgreSQL
 engine = create_engine(

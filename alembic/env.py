@@ -12,13 +12,14 @@ from sqlalchemy import pool
 from alembic import context
 
 # Importa a Base
-from config.configBd import Base
+from config.configBd import Base, SQLALCHEMY_DATABASE_URL
 
 # Importa TODOS os models explicitamente
 from models import Usuario, Cliente, Estoque, Movimentacao,Caixa
 
 # Config do Alembic
 config = context.config
+config.set_main_option("sqlalchemy.url", SQLALCHEMY_DATABASE_URL)
 
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
