@@ -4,6 +4,15 @@
     box-sizing: border-box;
 }
 
+/*
+ * Elementos com o atributo hidden somem mesmo quando a classe deles define
+ * display (ex.: .stock-warning usa display: flex). Sem esta regra, a classe
+ * vence o atributo e o elemento continua aparecendo.
+ */
+[hidden] {
+    display: none !important;
+}
+
 body {
     font-family: Arial, Helvetica, sans-serif;
     background-color: #f8f9fb;
@@ -598,6 +607,51 @@ td:last-child {
 
 td:nth-child(3) {
     color: #828b9b;
+}
+
+/* Dashboard */
+
+.dashboard-error {
+    background-color: #fee2e2;
+    border: 1px solid #fca5a5;
+    border-radius: 9px;
+
+    padding: 8px 13px;
+    margin-bottom: 16px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 10px;
+
+    font-size: 11px;
+    color: #991b1b;
+}
+
+.status.neutral {
+    color: #4b5565;
+    background-color: #eef0f4;
+}
+
+.dashboard-empty {
+    color: #828b9b;
+    font-size: 9px;
+    padding: 9px 0;
+}
+
+#sales-table td:nth-child(2) {
+    color: #828b9b;
+}
+
+#sales-table td:nth-child(3) {
+    color: inherit;
+}
+
+#sales-table .sales-empty td {
+    color: #828b9b;
+    font-weight: normal;
+    text-align: center;
 }
 
 td:last-child,
