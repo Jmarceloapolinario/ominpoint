@@ -25,3 +25,24 @@ if not SECRET_KEY:
         "SECRET_KEY não definida. Crie o arquivo .env na raiz do projeto "
         "com a linha SECRET_KEY=um-texto-qualquer."
     )
+
+
+def _inteiro(nome: str, padrao: int) -> int:
+    try:
+        return int(os.getenv(nome, padrao))
+    except ValueError:
+        return padrao
+
+
+# --- Integração com o n8n / bot do WhatsApp (opcional) ---
+# Sem BOT_API_KEY, as rotas /bot respondem 503 (integração desligada).
+BOT_API_KEY = os.getenv("BOT_API_KEY") or None
+# Endereço do webhook do n8n que recebe os eventos da API
+# (estoque baixo, nova encomenda, cobrança). Sem ele, nada é avisado.
+N8N_WEBHOOK_EVENTOS = os.getenv("N8N_WEBHOOK_EVENTOS") or None
+# Loja atendida pelo bot quando ninguém fez login ainda.
+BOT_LOJA_PADRAO = os.getenv("BOT_LOJA_PADRAO", "joaovictor")
+# O bot roda num WhatsApp pessoal: por padrão só responde a números cadastrados.
+BOT_ATENDER_DESCONHECIDOS = os.getenv("BOT_ATENDER_DESCONHECIDOS", "").lower() in ("1", "true", "sim")
+# Quantidade a partir da qual um produto conta como "estoque baixo".
+ESTOQUE_LIMITE_ALERTA = _inteiro("ESTOQUE_LIMITE_ALERTA", 5)

@@ -1,0 +1,7 @@
+- Horário de funcionamento: segunda a sábado, das 7h às 21h; domingo, das 7h às 13h.
+- Encomendas: o cliente escolhe os produtos pelo WhatsApp e a encomenda fica PENDENTE até a loja confirmar. Não prometa horário nem disponibilidade antes disso.
+- Retirada na loja. Entrega no bairro só se a loja combinar diretamente com o cliente.
+- Pagamento na retirada: dinheiro, Pix ou cartão.
+- Fiado (compra para pagar depois) só é combinado pessoalmente com o dono; o assistente não abre nem aumenta fiado.
+- Preços e estoque podem mudar até a confirmação da encomenda.
+- Trocas e reclamações: a loja responde pessoalmente.

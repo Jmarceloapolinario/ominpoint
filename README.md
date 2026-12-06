@@ -43,6 +43,25 @@ Na tela de login, escolha **Gestão** para administrar (dashboard, estoque,
 clientes, usuários) ou **Caixa** para vender no PDV. Cada login tem a própria
 loja, com produtos, clientes e um mês de vendas.
 
+## Bot do WhatsApp e automações (opcional)
+
+O servidor do projeto usa o n8n e o WAHA para atender clientes pelo WhatsApp
+(catálogo, dívida, encomendas), mandar o resumo diário e os alertas de estoque
+baixo para os donos e cobrar fiado. A API expõe para isso as rotas `/bot`,
+protegidas por chave. Localmente nada disso é necessário: sem as variáveis
+abaixo, as rotas `/bot` respondem 503 e o resto do sistema funciona igual.
+
+| Variável (no `.env.local`) | Para quê |
+|---|---|
+| `BOT_API_KEY` | Chave que o n8n manda no cabeçalho `X-Bot-Key` |
+| `N8N_WEBHOOK_EVENTOS` | Webhook do n8n que recebe estoque baixo, nova encomenda e cobrança |
+| `BOT_LOJA_PADRAO` | Loja atendida enquanto ninguém fez login (padrão: `joaovictor`) |
+| `BOT_ATENDER_DESCONHECIDOS` | `true` para o bot responder a números não cadastrados |
+| `ESTOQUE_LIMITE_ALERTA` | A partir de quantas unidades o produto conta como estoque baixo (padrão: 5) |
+
+A loja atendida pelo bot é a do último login feito no sistema (gestão ou
+caixa). As regras da loja que o bot segue ficam em `config/regras_loja.md`.
+
 ## Bom saber
 
 - **Documentação da API:** http://localhost:8000/docs
