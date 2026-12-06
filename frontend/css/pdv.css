@@ -869,3 +869,35 @@ button {
     }
 
 }
+
+/* Estados ligados à API */
+
+.pdv-notice {
+    margin-top: 12px;
+    padding: 9px 10px;
+    font-size: 9px;
+    line-height: 1.5;
+    color: #175cd3;
+    background: #eff8ff;
+    border: 1px solid #b2ddff;
+    border-radius: 6px;
+}
+
+.product-card.unavailable {
+    opacity: 0.55;
+}
+
+.product-stock.out {
+    color: #d92d20;
+    font-weight: 700;
+}
+
+.add-button:disabled,
+.btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.btn-primary.loading {
+    cursor: wait;
+}
