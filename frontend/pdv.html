@@ -129,7 +129,7 @@
                         <input
                             id="product-search"
                             type="search"
-                            placeholder="Busque produtos por nome ou código de barras..."
+                            placeholder="Busque por nome ou leia o código de barras e tecle Enter..."
                             autocomplete="off"
                         >
 
@@ -142,7 +142,7 @@
                         <h2>Catálogo</h2>
 
                         <span id="product-count" class="muted">
-                            6 produtos
+                            Carregando...
                         </span>
 
                     </div>
@@ -189,61 +189,9 @@
 
                     <div class="checkout">
 
-                        <label
-                            class="field-label"
-                            for="customer-select"
-                        >
-                            CLIENTE
-                        </label>
-
-                        <div class="select-wrap">
-
-                            <i data-lucide="user-round"></i>
-
-                            <select id="customer-select">
-
-                                <option value="">
-                                    Selecione um cliente
-                                </option>
-
-                                <option>Maria Souza Santos</option>
-                                <option>João Pedro Pereira</option>
-                                <option>Ana Beatriz Costa</option>
-                                <option>Consumidor não identificado</option>
-
-                            </select>
-
-                        </div>
+                        <p class="pdv-notice" id="pdv-notice" hidden></p>
 
                         <div class="totals">
-
-                            <div>
-                                <span>Subtotal</span>
-                                <strong id="subtotal">R$ 0,00</strong>
-                            </div>
-
-                            <div class="discount-row">
-
-                                <label for="discount">
-                                    Desconto
-                                </label>
-
-                                <div class="discount-input">
-
-                                    <span>R$</span>
-
-                                    <input
-                                        id="discount"
-                                        type="number"
-                                        min="0"
-                                        step="0.01"
-                                        value="0.00"
-                                        aria-label="Desconto em reais"
-                                    >
-
-                                </div>
-
-                            </div>
 
                             <div class="grand-total">
                                 <span>Total</span>
@@ -254,13 +202,13 @@
 
                         <p class="checkout-note">
 
-                            Ao confirmar, os itens da venda serão enviados para a API.
+                            Ao confirmar, a venda é registrada e o estoque é baixado.
+                            O total é calculado pelo servidor.
 
                             <br>
 
                             <span>
-                                Atalho no front-end:
-                                <kbd>F10</kbd>
+                                Finalizar: <kbd>F10</kbd> · Buscar: <kbd>/</kbd>
                             </span>
 
                         </p>
