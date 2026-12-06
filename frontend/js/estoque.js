@@ -1,15 +1,37 @@
+/*
+ * Tela de estoque, ligada à API:
+ *   GET    /estoque/listar
+ *   POST   /estoque/cadastrar
+ *   PUT    /estoque/alterar/{codigoBarra}
+ *   DELETE /estoque/deletar/{codigoBarra}
+ *
+ * O código de barras identifica o produto nas rotas de alteração e exclusão,
+ * e a API não permite trocá-lo. No cadastro, a API soma a quantidade quando o
+ * código já existe; a tela bloqueia esse caso para evitar somas acidentais.
+ */
 document.addEventListener("DOMContentLoaded", function () {
 
+    const LIMITE_LISTAGEM = 1000;
 
     const tableBody = document.getElementById("stock-table-body");
     const searchInput = document.getElementById("stock-search");
     const filterSelect = document.getElementById("stock-filter");
     const emptyMessage = document.getElementById("stock-empty");
+    const emptyTitle = document.getElementById("stock-empty-title");
+    const emptyText = document.getElementById("stock-empty-text");
     const resultCount = document.getElementById("stock-result-count");
 
     const modal = document.getElementById("product-modal");
     const modalTitle = document.getElementById("modal-title");
     const productForm = document.getElementById("product-form");
+    const saveButton = document.getElementById("save-product");
+
+    const originalCodeInput = document.getElementById("product-original-code");
+    const nameInput = document.getElementById("product-name");
+    const codeInput = document.getElementById("product-code");
+    const codeHint = document.getElementById("product-code-hint");
+    const quantityInput = document.getElementById("product-quantity");
+    const priceInput = document.getElementById("product-price");
 
     const openModalButton = document.getElementById("open-product-modal");
     const closeModalButton = document.getElementById("close-product-modal");
@@ -18,65 +40,31 @@ document.addEventListener("DOMContentLoaded", function () {
     const exportButton = document.getElementById("export-stock");
     const toast = document.getElementById("stock-toast");
 
+    let products = [];
+    let loadError = null;
 
-    let products = [
-        {
-            id: 1,
-            name: "Arroz Branco Tipo 1",
-            code: "100001",
-            category: "Mercearia",
-            quantity: 35,
-            minimum: 10,
-            price: 24.90
-        },
-        {
-            id: 2,
-            name: "Feijão Carioca",
-            code: "100002",
-            category: "Mercearia",
-            quantity: 22,
-            minimum: 10,
-            price: 8.50
-        },
-        {
-            id: 3,
-            name: "Óleo de Soja",
-            code: "100003",
-            category: "Mercearia",
-            quantity: 5,
-            minimum: 10,
-            price: 7.99
-        },
-        {
-            id: 4,
-            name: "Açúcar Refinado",
-            code: "100004",
-            category: "Mercearia",
-            quantity: 18,
-            minimum: 8,
-            price: 4.99
-        },
-        {
-            id: 5,
-            name: "Leite Integral",
-            code: "100005",
-            category: "Laticínios",
-            quantity: 0,
-            minimum: 12,
-            price: 5.49
-        },
-        {
-            id: 6,
-            name: "Café Tradicional",
-            code: "100006",
-            category: "Mercearia",
-            quantity: 16,
-            minimum: 8,
-            price: 16.90
-        }
-    ];
+    function fromApi(item) {
+        return {
+            id: item.id,
+            name: item.produto || "",
+            code: item.codigoBarra || "",
+            quantity: Number(item.quantidade) || 0,
+            price: Number(item.preco) || 0
+        };
+    }
 
-    let nextId = 7;
+    function toApi(product) {
+        return {
+            codigoBarra: product.code,
+            produto: product.name,
+            quantidade: product.quantity,
+            preco: product.price
+        };
+    }
+
+    function productPath(action, code) {
+        return `/estoque/${action}/${encodeURIComponent(code)}`;
+    }
 
     function formatCurrency(value) {
         return Number(value).toLocaleString("pt-BR", {
@@ -101,17 +89,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function getProductStatus(product) {
 
-        if (product.quantity === 0) {
+        if (product.quantity <= 0) {
             return {
                 label: "Sem estoque",
                 className: "out"
-            };
-        }
-
-        if (product.quantity <= product.minimum) {
-            return {
-                label: "Estoque baixo",
-                className: "low"
             };
         }
 
@@ -130,7 +111,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         showToast.timeout = setTimeout(function () {
             toast.classList.remove("show");
-        }, 2500);
+        }, 3000);
     }
 
     function refreshIcons() {
@@ -141,28 +122,40 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function updateSummary() {
 
-        const total = products.length;
-
         const available = products.filter(function (product) {
             return getProductStatus(product).className === "available";
         }).length;
 
-        const low = products.filter(function (product) {
-            return getProductStatus(product).className === "low";
-        }).length;
+        const totalValue = products.reduce(function (sum, product) {
+            return sum + Math.max(product.quantity, 0) * product.price;
+        }, 0);
 
-        const out = products.filter(function (product) {
-            return getProductStatus(product).className === "out";
-        }).length;
-
-        document.getElementById("total-products").textContent = total;
+        document.getElementById("total-products").textContent = products.length;
         document.getElementById("available-products").textContent = available;
-        document.getElementById("low-products").textContent = low;
-        document.getElementById("out-products").textContent = out;
+        document.getElementById("out-products").textContent = products.length - available;
+        document.getElementById("stock-value").textContent = formatCurrency(totalValue);
     }
 
+    function showTableMessage(message) {
+        tableBody.innerHTML = `
+            <tr class="stock-loading">
+                <td colspan="6">${escapeHTML(message)}</td>
+            </tr>
+        `;
+        emptyMessage.hidden = true;
+    }
 
     function renderProducts() {
+
+        if (loadError) {
+            tableBody.innerHTML = "";
+            emptyTitle.textContent = "Não foi possível carregar o estoque";
+            emptyText.textContent = loadError;
+            emptyMessage.hidden = false;
+            resultCount.textContent = "";
+            refreshIcons();
+            return;
+        }
 
         const searchTerm = searchInput.value.trim().toLowerCase();
         const selectedFilter = filterSelect.value;
@@ -171,15 +164,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const matchesSearch =
                 product.name.toLowerCase().includes(searchTerm) ||
-                product.code.toLowerCase().includes(searchTerm) ||
-                product.category.toLowerCase().includes(searchTerm);
+                product.code.toLowerCase().includes(searchTerm);
 
             const status = getProductStatus(product).className;
 
             const matchesFilter =
                 selectedFilter === "todos" ||
                 (selectedFilter === "disponivel" && status === "available") ||
-                (selectedFilter === "baixo" && status === "low") ||
                 (selectedFilter === "esgotado" && status === "out");
 
             return matchesSearch && matchesFilter;
@@ -191,6 +182,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const status = getProductStatus(product);
             const initial = escapeHTML(product.name.charAt(0).toUpperCase());
+            const hasCode = Boolean(product.code);
+            const disabled = hasCode ? "" : "disabled";
+            const noCodeTitle = "Produto sem código de barras não pode ser alterado pela API";
 
             const row = document.createElement("tr");
 
@@ -201,14 +195,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
                         <div class="product-cell-info">
                             <strong>${escapeHTML(product.name)}</strong>
-                            <span>Produto cadastrado</span>
+                            <span>ID ${product.id}</span>
                         </div>
                     </div>
                 </td>
 
-                <td>${escapeHTML(product.code)}</td>
-
-                <td>${escapeHTML(product.category)}</td>
+                <td>${hasCode ? escapeHTML(product.code) : "—"}</td>
 
                 <td>
                     <span class="stock-quantity">${product.quantity} un.</span>
@@ -228,11 +220,24 @@ document.addEventListener("DOMContentLoaded", function () {
                             type="button"
                             class="stock-action-button"
                             data-action="edit"
-                            data-id="${product.id}"
-                            title="Editar produto"
+                            data-code="${escapeHTML(product.code)}"
+                            title="${hasCode ? "Editar produto" : noCodeTitle}"
                             aria-label="Editar ${escapeHTML(product.name)}"
+                            ${disabled}
                         >
                             <i data-lucide="pencil"></i>
+                        </button>
+
+                        <button
+                            type="button"
+                            class="stock-action-button danger"
+                            data-action="delete"
+                            data-code="${escapeHTML(product.code)}"
+                            title="${hasCode ? "Excluir produto" : noCodeTitle}"
+                            aria-label="Excluir ${escapeHTML(product.name)}"
+                            ${disabled}
+                        >
+                            <i data-lucide="trash-2"></i>
                         </button>
                     </div>
                 </td>
@@ -241,6 +246,12 @@ document.addEventListener("DOMContentLoaded", function () {
             tableBody.appendChild(row);
         });
 
+        emptyTitle.textContent = products.length
+            ? "Nenhum produto encontrado"
+            : "Nenhum produto cadastrado";
+        emptyText.textContent = products.length
+            ? "Tente alterar a pesquisa ou o filtro selecionado."
+            : "Clique em \"Novo produto\" para cadastrar o primeiro.";
         emptyMessage.hidden = filteredProducts.length > 0;
 
         resultCount.textContent =
@@ -252,39 +263,59 @@ document.addEventListener("DOMContentLoaded", function () {
         refreshIcons();
     }
 
+    async function loadProducts() {
+
+        try {
+            const data = await OmniAPI.get(`/estoque/listar?limit=${LIMITE_LISTAGEM}`);
+            products = (Array.isArray(data) ? data : []).map(fromApi);
+            loadError = null;
+        } catch (error) {
+            products = [];
+            loadError = error.message;
+        }
+
+        renderProducts();
+    }
+
+    function findProduct(code) {
+        return products.find(function (product) {
+            return product.code === code;
+        });
+    }
 
     function openModal(product = null) {
 
         productForm.reset();
-
-        document.getElementById("product-id").value = "";
+        originalCodeInput.value = "";
 
         if (product) {
 
             modalTitle.textContent = "Editar produto";
 
-            document.getElementById("product-id").value = product.id;
-            document.getElementById("product-name").value = product.name;
-            document.getElementById("product-code").value = product.code;
-            document.getElementById("product-category").value = product.category;
-            document.getElementById("product-quantity").value = product.quantity;
-            document.getElementById("product-minimum").value = product.minimum;
-            document.getElementById("product-price").value = product.price;
+            originalCodeInput.value = product.code;
+            nameInput.value = product.name;
+            codeInput.value = product.code;
+            quantityInput.value = product.quantity;
+            priceInput.value = product.price;
 
         } else {
 
             modalTitle.textContent = "Novo produto";
         }
 
+        codeInput.readOnly = Boolean(product);
+        codeHint.hidden = !product;
+
         modal.hidden = false;
         refreshIcons();
 
-        document.getElementById("product-name").focus();
+        nameInput.focus();
     }
 
     function closeModal() {
         modal.hidden = true;
         productForm.reset();
+        saveButton.disabled = false;
     }
 
     openModalButton.addEventListener("click", function () {
@@ -306,98 +337,111 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
-    productForm.addEventListener("submit", function (event) {
+    productForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
-        const id = document.getElementById("product-id").value;
+        const originalCode = originalCodeInput.value;
+        const isEditing = Boolean(originalCode);
 
-        const name = document.getElementById("product-name").value.trim();
-        const code = document.getElementById("product-code").value.trim();
-        const category = document.getElementById("product-category").value.trim();
-
-        const quantity = Number(document.getElementById("product-quantity").value);
-        const minimum = Number(document.getElementById("product-minimum").value);
-        const price = Number(document.getElementById("product-price").value);
-
-        if (
-            !name ||
-            !code ||
-            !category ||
-            !Number.isFinite(quantity) ||
-            !Number.isFinite(minimum) ||
-            !Number.isFinite(price) ||
-            quantity < 0 ||
-            minimum < 0 ||
-            price < 0
-        ) {
-            showToast("Confira os dados informados.");
-            return;
-        }
-
-        const duplicateCode = products.some(function (product) {
-            return product.code === code && String(product.id) !== id;
-        });
-
-        if (duplicateCode) {
-            showToast("Já existe um produto com esse código.");
-            return;
-        }
-
-        const productData = {
-            name: name,
-            code: code,
-            category: category,
-            quantity: quantity,
-            minimum: minimum,
-            price: price
+        const product = {
+            name: nameInput.value.trim(),
+            code: isEditing ? originalCode : codeInput.value.trim(),
+            quantity: Number(quantityInput.value),
+            price: Number(priceInput.value)
         };
 
-        if (id) {
-
-            const index = products.findIndex(function (product) {
-                return product.id === Number(id);
-            });
-
-            if (index !== -1) {
-                products[index] = {
-                    ...products[index],
-                    ...productData
-                };
-            }
-
-            showToast("Produto atualizado com sucesso!");
-
-        } else {
-
-            products.push({
-                id: nextId++,
-                ...productData
-            });
-
-            showToast("Produto cadastrado com sucesso!");
+        if (product.name.length < 3 || product.code.length < 3) {
+            showToast("Nome e código de barras precisam ter pelo menos 3 caracteres.");
+            return;
         }
 
-        closeModal();
-        renderProducts();
+        if (
+            quantityInput.value === "" ||
+            priceInput.value === "" ||
+            !Number.isInteger(product.quantity) ||
+            !Number.isFinite(product.price) ||
+            product.quantity < 0 ||
+            product.price < 0
+        ) {
+            showToast("Confira a quantidade (número inteiro) e o preço.");
+            return;
+        }
+
+        if (!isEditing && findProduct(product.code)) {
+            showToast("Já existe um produto com esse código. Edite o produto para alterar a quantidade.");
+            return;
+        }
+
+        saveButton.disabled = true;
+
+        try {
+
+            if (isEditing) {
+                const updated = await OmniAPI.put(productPath("alterar", originalCode), toApi(product));
+
+                if (!updated) {
+                    throw new Error("Produto não encontrado. Ele pode ter sido excluído.");
+                }
+
+                showToast("Produto atualizado com sucesso!");
+            } else {
+                await OmniAPI.post("/estoque/cadastrar", toApi(product));
+                showToast("Produto cadastrado com sucesso!");
+            }
+
+            closeModal();
+            await loadProducts();
+
+        } catch (error) {
+            showToast(error.message);
+            saveButton.disabled = false;
+        }
     });
+
+    async function deleteProduct(product) {
+
+        const confirmed = window.confirm(
+            `Excluir "${product.name}" (código ${product.code})?\n\nEssa ação não pode ser desfeita.`
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        try {
+            const result = await OmniAPI.delete(productPath("deletar", product.code));
+
+            if (!result) {
+                throw new Error("Produto não encontrado. Ele pode já ter sido excluído.");
+            }
+
+            showToast("Produto excluído com sucesso!");
+        } catch (error) {
+            showToast(error.message);
+        }
+
+        await loadProducts();
+    }
 
     tableBody.addEventListener("click", function (event) {
 
-        const editButton = event.target.closest('[data-action="edit"]');
+        const button = event.target.closest("[data-action]");
 
-        if (!editButton) {
+        if (!button || button.disabled) {
             return;
         }
 
-        const productId = Number(editButton.dataset.id);
+        const product = findProduct(button.dataset.code);
 
-        const product = products.find(function (item) {
-            return item.id === productId;
-        });
+        if (!product) {
+            return;
+        }
 
-        if (product) {
+        if (button.dataset.action === "edit") {
             openModal(product);
+        } else if (button.dataset.action === "delete") {
+            deleteProduct(product);
         }
     });
 
@@ -413,10 +457,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const header = [
             "Produto",
-            "Codigo",
-            "Categoria",
+            "Codigo de barras",
             "Quantidade",
-            "Estoque minimo",
             "Preco de venda",
             "Situacao"
         ];
@@ -428,9 +470,7 @@ document.addEventListener("DOMContentLoaded", function () {
             return [
                 product.name,
                 product.code,
-                product.category,
                 product.quantity,
-                product.minimum,
                 product.price.toFixed(2),
                 status.label
             ];
@@ -445,7 +485,7 @@ document.addEventListener("DOMContentLoaded", function () {
             .join("\n");
 
         const blob = new Blob(
-            ["\uFEFF" + csvContent],
+            ["﻿" + csvContent],
             { type: "text/csv;charset=utf-8;" }
         );
 
@@ -465,7 +505,8 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 
-    renderProducts();
+    showTableMessage("Carregando produtos...");
     refreshIcons();
+    loadProducts();
 
 });

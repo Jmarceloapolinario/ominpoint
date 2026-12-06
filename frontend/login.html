@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni Point | Entrar</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/login.css">
+
+    <script src="js/api.js" data-pagina-publica></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/login.js" defer></script>
+</head>
+<body class="login-page">
+
+<main class="login-card">
+
+    <div class="login-brand">
+        <img src="assets/ominpoint-logo-icon.png" alt="Logo Omni Point" class="login-logo">
+        <div>
+            <strong>Omni Point</strong>
+            <span>Gestão Inteligente</span>
+        </div>
+    </div>
+
+    <div class="login-heading">
+        <h1>Entrar</h1>
+        <p>Escolha como deseja acessar o sistema.</p>
+    </div>
+
+    <div class="login-profiles" role="radiogroup" aria-label="Perfil de acesso">
+        <button type="button" class="login-profile active" data-perfil="usuario" role="radio" aria-checked="true">
+            <i data-lucide="building-2"></i>
+            <span>Gestão</span>
+            <small>Empresa ou administrador</small>
+        </button>
+
+        <button type="button" class="login-profile" data-perfil="caixa" role="radio" aria-checked="false">
+            <i data-lucide="shopping-cart"></i>
+            <span>Caixa</span>
+            <small>Terminal de vendas</small>
+        </button>
+    </div>
+
+    <form id="login-form" novalidate>
+
+        <div class="login-field">
+            <label for="login-usuario">Login</label>
+            <input type="text" id="login-usuario" autocomplete="username" required autofocus>
+        </div>
+
+        <div class="login-field">
+            <label for="login-senha">Senha</label>
+            <input type="password" id="login-senha" autocomplete="current-password" required>
+        </div>
+
+        <p class="login-message" id="login-message" role="alert" hidden></p>
+
+        <button type="submit" class="login-submit" id="login-submit">
+            <span>Entrar</span>
+            <i data-lucide="arrow-right"></i>
+        </button>
+
+    </form>
+
+</main>
+
+</body>
+</html>

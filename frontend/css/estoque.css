@@ -369,6 +369,40 @@
     height: 13px;
 }
 
+.stock-action-button.danger:hover {
+    color: #d92d20;
+    background: #fef3f2;
+    border-color: #fecdca;
+}
+
+.stock-action-button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.stock-loading td {
+    padding: 28px 15px;
+    text-align: center;
+    color: #8a93a1;
+    font-size: 12px;
+}
+
+.form-field input[readonly] {
+    color: #697386;
+    background: #f5f6f8;
+    cursor: not-allowed;
+}
+
+.form-hint {
+    font-size: 10px;
+    color: #8a93a1;
+}
+
+.btn-primary:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
 .stock-empty {
     padding: 35px 15px;
     text-align: center;

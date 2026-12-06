@@ -30,3 +30,13 @@ def login(
   
   access_token = securityCaixa.create_access_token(data={"sub": user.login})
   return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.get("/me")
+def caixa_logado(current_caixa: models.Caixa = Depends(securityCaixa.get_current_user)):
+  return {
+      "id": current_caixa.id,
+      "nome": current_caixa.nome,
+      "login": current_caixa.login,
+      "usuario_id": current_caixa.usuario_id,
+  }
