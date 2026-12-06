@@ -5,11 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Omni Point | Estoque</title>
+    <script src="js/api.js"></script>
 
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/estoque.css">
 
     <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/layout.js" defer></script>
     <script src="js/estoque.js" defer></script>
 </head>
 <body>
@@ -128,7 +130,7 @@
                             <i data-lucide="package"></i>
                         </div>
                     </div>
-                    <strong id="total-products">6</strong>
+                    <strong id="total-products">–</strong>
                     <small>Produtos cadastrados</small>
                 </article>
 
@@ -139,19 +141,19 @@
                             <i data-lucide="package-check"></i>
                         </div>
                     </div>
-                    <strong id="available-products">4</strong>
+                    <strong id="available-products">–</strong>
                     <small>Produtos disponíveis</small>
                 </article>
 
                 <article class="stock-card">
                     <div class="stock-card-top">
-                        <span>Estoque baixo</span>
+                        <span>Valor em estoque</span>
                         <div class="stock-card-icon orange">
-                            <i data-lucide="alert-triangle"></i>
+                            <i data-lucide="wallet"></i>
                         </div>
                     </div>
-                    <strong id="low-products">1</strong>
-                    <small>Precisam de reposição</small>
+                    <strong id="stock-value">–</strong>
+                    <small>Quantidade × preço de venda</small>
                 </article>
 
                 <article class="stock-card">
@@ -161,7 +163,7 @@
                             <i data-lucide="package-x"></i>
                         </div>
                     </div>
-                    <strong id="out-products">1</strong>
+                    <strong id="out-products">–</strong>
                     <small>Produtos indisponíveis</small>
                 </article>
 
@@ -183,14 +185,13 @@
                         <input
                             type="search"
                             id="stock-search"
-                            placeholder="Buscar por produto, código ou categoria..."
+                            placeholder="Buscar por produto ou código..."
                         >
                     </div>
 
                     <select id="stock-filter" aria-label="Filtrar produtos por situação">
                         <option value="todos">Todas as situações</option>
                         <option value="disponivel">Em estoque</option>
-                        <option value="baixo">Estoque baixo</option>
                         <option value="esgotado">Sem estoque</option>
                     </select>
 
@@ -202,7 +203,6 @@
                             <tr>
                                 <th>Produto</th>
                                 <th>Código</th>
-                                <th>Categoria</th>
                                 <th>Quantidade</th>
                                 <th>Preço de venda</th>
                                 <th>Situação</th>
@@ -216,13 +216,13 @@
 
                     <div class="stock-empty" id="stock-empty" hidden>
                         <i data-lucide="package-search"></i>
-                        <strong>Nenhum produto encontrado</strong>
-                        <span>Tente alterar a pesquisa ou o filtro selecionado.</span>
+                        <strong id="stock-empty-title">Nenhum produto encontrado</strong>
+                        <span id="stock-empty-text">Tente alterar a pesquisa ou o filtro selecionado.</span>
                     </div>
                 </div>
 
                 <div class="stock-table-footer">
-                    <span id="stock-result-count">Exibindo 6 produtos</span>
+                    <span id="stock-result-count">Carregando produtos...</span>
                 </div>
 
             </section>
@@ -250,45 +250,34 @@
 
         <form id="product-form">
 
-            <input type="hidden" id="product-id">
+            <input type="hidden" id="product-original-code">
 
             <div class="form-field">
                 <label for="product-name">Nome do produto</label>
-                <input type="text" id="product-name" required placeholder="Ex.: Arroz tipo 1">
+                <input type="text" id="product-name" required minlength="3" maxlength="100" placeholder="Ex.: Arroz tipo 1">
             </div>
 
-            <div class="form-row">
-                <div class="form-field">
-                    <label for="product-code">Código</label>
-                    <input type="text" id="product-code" required placeholder="Ex.: 100001">
-                </div>
-
-                <div class="form-field">
-                    <label for="product-category">Categoria</label>
-                    <input type="text" id="product-category" required placeholder="Ex.: Mercearia">
-                </div>
+            <div class="form-field">
+                <label for="product-code">Código de barras</label>
+                <input type="text" id="product-code" required minlength="3" maxlength="100" placeholder="Ex.: 7891234567890">
+                <small class="form-hint" id="product-code-hint" hidden>O código de barras não pode ser alterado.</small>
             </div>
 
             <div class="form-row">
                 <div class="form-field">
                     <label for="product-quantity">Quantidade</label>
-                    <input type="number" id="product-quantity" min="0" required>
+                    <input type="number" id="product-quantity" min="0" step="1" required>
                 </div>
 
                 <div class="form-field">
-                    <label for="product-minimum">Estoque mínimo</label>
-                    <input type="number" id="product-minimum" min="0" required>
+                    <label for="product-price">Preço de venda (R$)</label>
+                    <input type="number" id="product-price" min="0" step="0.01" required placeholder="0,00">
                 </div>
-            </div>
-
-            <div class="form-field">
-                <label for="product-price">Preço de venda (R$)</label>
-                <input type="number" id="product-price" min="0" step="0.01" required placeholder="0,00">
             </div>
 
             <div class="modal-actions">
                 <button type="button" class="btn-secondary" id="cancel-product">Cancelar</button>
-                <button type="submit" class="btn-primary">Salvar produto</button>
+                <button type="submit" class="btn-primary" id="save-product">Salvar produto</button>
             </div>
 
         </form>

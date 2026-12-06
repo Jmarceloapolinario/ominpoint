@@ -48,6 +48,11 @@ FRONTEND_DIR = BASE_DIR / "frontend"
 if FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
 
+    # As páginas referenciam "css/...", "js/..." e "assets/..." por caminho relativo.
+    for pasta in ("css", "js", "assets"):
+        if (FRONTEND_DIR / pasta).is_dir():
+            app.mount(f"/{pasta}", StaticFiles(directory=FRONTEND_DIR / pasta), name=pasta)
+
     @app.get("/", include_in_schema=False)
     def abrir_index():
         return FileResponse(FRONTEND_DIR / "index.html")

@@ -74,3 +74,13 @@ def login(
   
   access_token = security.create_access_token(data={"sub": user.login})
   return {"access_token": access_token, "token_type": "bearer"}
+
+@router.get("/me")
+def usuario_logado(current_user: models.Usuario = Depends(security.get_current_user)):
+  return {
+      "id": current_user.id,
+      "nome": current_user.nome,
+      "tipo": current_user.tipo,
+      "login": current_user.login,
+      "email": current_user.email,
+  }
