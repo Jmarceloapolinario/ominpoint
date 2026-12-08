@@ -4,6 +4,7 @@
  *   POST   /clientes/cadastro
  *   PUT    /clientes/alterar/{id}
  *   DELETE /clientes/delete/{id}
+ *   POST   /clientes/{id}/cobrar   (lembrete do fiado pelo WhatsApp, via n8n)
  *
  * Campos da API: nome, telefone, endereço, dívida (fiado) e prazo da dívida.
  * Todos são obrigatórios no cadastro e na alteração. A API não aceita dois
@@ -58,7 +59,8 @@ document.addEventListener("DOMContentLoaded", function () {
             phone: item.telefone || "",
             address: item.endereco || "",
             debt: Number(item.divida) || 0,
-            deadline: item.prazoDivida || ""
+            deadline: item.prazoDivida || "",
+            whatsappEm: item.whatsappEm || null
         };
     }
 
@@ -93,7 +95,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    function showToast(message) {
+    function showToast(message, duration = 3000) {
 
         toast.textContent = message;
         toast.classList.add("show");
@@ -102,7 +104,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         showToast.timeout = setTimeout(function () {
             toast.classList.remove("show");
-        }, 3000);
+        }, duration);
     }
 
     function refreshIcons() {
@@ -159,6 +161,60 @@ document.addEventListener("DOMContentLoaded", function () {
         emptyMessage.hidden = true;
     }
 
+    /*
+     * O lembrete só vai para quem já mandou mensagem para a loja no WhatsApp:
+     * o bot roda num número pessoal e não escreve para quem nunca o procurou.
+     */
+    function chargeButton(client) {
+
+        if (client.debt <= 0) {
+            return "";
+        }
+
+        const enabled = Boolean(client.whatsappEm);
+        const title = enabled
+            ? "Cobrar no WhatsApp"
+            : "Cobrar no WhatsApp: disponível depois que o cliente mandar mensagem para a loja";
+
+        return `
+            <button
+                type="button"
+                class="client-action-button whatsapp"
+                data-action="charge"
+                data-id="${client.id}"
+                title="${title}"
+                aria-label="Cobrar ${escapeHTML(client.name)} no WhatsApp"
+                ${enabled ? "" : "disabled"}
+            >
+                <i data-lucide="message-circle"></i>
+            </button>
+        `;
+    }
+
+    async function chargeClient(client, button) {
+
+        const confirmed = window.confirm(
+            `Mandar um lembrete do fiado de ${formatCurrency(client.debt)} para ${client.name} pelo WhatsApp?\n\n` +
+            "A mensagem é escrita pela IA e sai pelo WhatsApp da loja."
+        );
+
+        if (!confirmed) {
+            return;
+        }
+
+        button.disabled = true;
+        showToast("Enviando lembrete pelo WhatsApp...", 15000);
+
+        try {
+            const result = await OmniAPI.post(`/clientes/${client.id}/cobrar`);
+            showToast((result && result.mensagem) || "Lembrete enviado pelo WhatsApp.", 5000);
+        } catch (error) {
+            showToast(error.message, 6000);
+        } finally {
+            button.disabled = false;
+        }
+    }
+
     function renderClients() {
 
         if (loadError) {
@@ -213,6 +269,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 <td>
                     <div class="client-actions">
+
+                        ${chargeButton(client)}
 
                         <button
                             type="button"
@@ -583,6 +641,8 @@ document.addEventListener("DOMContentLoaded", function () {
             openModal(client, "edit");
         } else if (action === "delete") {
             deleteClient(client);
+        } else if (action === "charge") {
+            chargeClient(client, actionButton);
         }
     });
 

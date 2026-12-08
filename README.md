@@ -62,6 +62,10 @@ abaixo, as rotas `/bot` respondem 503 e o resto do sistema funciona igual.
 A loja atendida pelo bot é a do último login feito no sistema (gestão ou
 caixa). As regras da loja que o bot segue ficam em `config/regras_loja.md`.
 
+Os workflows do n8n, o passo a passo para instalá-los e um roteiro de
+demonstração estão em [`automacoes/`](automacoes/README.md). As encomendas
+feitas pelo WhatsApp aparecem na tela **Encomendas**.
+
 ## Bom saber
 
 - **Documentação da API:** http://localhost:8000/docs

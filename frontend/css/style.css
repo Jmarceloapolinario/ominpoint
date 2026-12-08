@@ -767,3 +767,21 @@ th:last-child {
     }
 
 }
+
+
+/* Contador de encomendas pendentes no menu */
+.menu-badge {
+    min-width: 18px;
+    height: 16px;
+    margin-left: auto;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: #793cf2;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 1;
+}

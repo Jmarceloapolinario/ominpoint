@@ -117,4 +117,6 @@ def cobrar_cliente(id: int, db: Session = Depends(get_db), current_user: models.
         })
     except NotificacaoIndisponivel as erro:
         raise HTTPException(status_code=502, detail=str(erro))
+    if resposta.get("enviado") is False:  # ex.: o número não tem WhatsApp
+        raise HTTPException(status_code=400, detail=resposta.get("mensagem") or "Não foi possível enviar a cobrança.")
     return {"status": "enviado", "mensagem": resposta.get("mensagem") or "Cobrança enviada pelo WhatsApp."}

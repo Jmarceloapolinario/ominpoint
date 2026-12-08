@@ -1,0 +1,560 @@
+{
+  "name": "Omni Point · Resumo diário",
+  "nodes": [
+    {
+      "id": "02dc18f5-f0da-5b41-95ec-96f044a5ae7a",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -380
+      ],
+      "parameters": {
+        "content": "## Resumo diário\nTodo dia às 20h, cada dono com WhatsApp cadastrado recebe o resumo da loja escrito pela IA.\n\n**Para a apresentação:** clique em *Execute workflow* (ou abra o webhook `omnipoint-resumo`). Assim, só o dono da loja ativa (a do último login no Omni Point) recebe o resumo.",
+        "width": 520,
+        "height": 240,
+        "color": 4
+      }
+    },
+    {
+      "id": "86857b54-5d10-59d4-add8-d7ae64471b43",
+      "name": "Todo dia às 20h",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        -100
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ac3d8e21-1b30-5b65-88b1-f99687ebbee2",
+      "name": "Testar agora",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        100
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "02d4450d-1f59-51a5-90a9-d642411d9246",
+      "name": "Pedir resumo (webhook)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        280
+      ],
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "omnipoint-resumo",
+        "responseMode": "onReceived",
+        "options": {
+          "responseData": "Resumo a caminho do WhatsApp do dono da loja ativa."
+        }
+      },
+      "webhookId": "31540a8b-caa4-519e-8c54-b0e0c0384d83"
+    },
+    {
+      "id": "e9b78bc0-c40e-523c-9700-555cd11beeb6",
+      "name": "Todas as lojas",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        -100
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1d2c55f9-c465-591a-8878-714ce28d7f5c",
+              "name": "somente_loja_ativa",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b4bc12e8-c704-59a5-bb58-327c2df255db",
+      "name": "Só a loja ativa",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        180
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "447cf79b-a31c-53c4-999e-843cde34cf7f",
+              "name": "somente_loja_ativa",
+              "value": true,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "25ee69b0-acca-57d2-b136-1e277a24b035",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        40
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "088c2896-6024-5db2-9bdc-fd0595a582bb",
+              "name": "api",
+              "value": "http://api-pdv:8000",
+              "type": "string"
+            },
+            {
+              "id": "80e374ee-5593-5158-8523-1123eb5e6baa",
+              "name": "waha",
+              "value": "http://waha-api:3000",
+              "type": "string"
+            },
+            {
+              "id": "4e95d78f-1a30-5319-ab2f-7756dc5eb70f",
+              "name": "sessao",
+              "value": "WAHA",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {},
+        "includeOtherFields": true
+      }
+    },
+    {
+      "id": "550e7c3e-d952-502b-99d1-cd541a80805e",
+      "name": "Loja ativa",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        660,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api }}/bot/loja-ativa",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "64b8dc70-5cc0-503f-ac17-c713e7c130b9",
+      "name": "Buscar resumos",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        880,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api }}/bot/resumo-diario",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      },
+      "alwaysOutputData": false
+    },
+    {
+      "id": "2552b8cd-7393-53c4-8210-60e74d156cb2",
+      "name": "Escolher lojas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        40
+      ],
+      "parameters": {
+        "jsCode": "const somenteAtiva = $('Config').first().json.somente_loja_ativa;\nconst ativa = $('Loja ativa').first().json.id;\nreturn $input.all()\n  .filter((i) => i.json.loja && (!somenteAtiva || i.json.loja.id === ativa))\n  .map((i) => {\n    const { donos, ...dados } = i.json;\n    return { json: { loja: dados.loja.nome, donos, dados } };\n  });\n"
+      }
+    },
+    {
+      "id": "b4015007-2894-58fa-b994-45da1ccef431",
+      "name": "Escrever resumo (IA)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1320,
+        40
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Escreva o resumo do dia da loja \"{{ $json.loja }}\" para o dono receber no WhatsApp às 20h.\n\nDados da loja (JSON):\n{{ JSON.stringify($json.dados) }}\n\nFormato:\n- Primeira linha: 📊 *Resumo do dia — {{ $json.loja }}*\n- Vendas de hoje: quantidade e total.\n- Estoque baixo: até 6 itens, esgotados primeiro; diga quantos são no total se houver mais.\n- Encomendas em aberto: quantas, destacando as pendentes de confirmação.\n- Fiado: os maiores devedores (até 3) com valor.\n- Termine com uma sugestão prática e curta para amanhã.\nRegras: no máximo 15 linhas; listas com •; negrito com *um asterisco*; sem títulos com #; valores como R$ 1.234,56; não invente nada que não esteja nos dados. Responda só com a mensagem.",
+        "batching": {},
+        "needsFallback": true
+      }
+    },
+    {
+      "id": "89f12226-c7d8-5417-9e39-c320cebb6f73",
+      "name": "Claude Haiku",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        260
+      ],
+      "parameters": {
+        "model": "anthropic/claude-haiku-5.5",
+        "options": {
+          "temperature": 0.5,
+          "maxTokens": 2500
+        }
+      },
+      "credentials": {
+        "openRouterApi": {
+          "id": "IuTdHCrKfIpBWZHE",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "id": "1f437a69-7e2a-5f59-b8c6-cd005f459560",
+      "name": "Gemini reserva",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        1400,
+        260
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.5
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bSerMwuZXCg2fQsN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "6e740d69-e93f-53e7-b20c-949a8f6f2ac9",
+      "name": "Uma mensagem por dono",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        40
+      ],
+      "parameters": {
+        "jsCode": "// Telefone do cadastro → só dígitos, com o 55 do Brasil.\nconst digitos = (t) => {\n  const d = String(t ?? '').replace(/\\D/g, '');\n  return d.length === 10 || d.length === 11 ? '55' + d : d;\n};\n\nconst lojas = $('Escolher lojas').all();\nreturn $input.all().flatMap((item, i) => {\n  const texto = String(item.json.text ?? '').trim().replace(/\\*\\*(.+?)\\*\\*/g, '*$1*');\n  if (!texto) return [];\n  return (lojas[i].json.donos ?? []).map((d) => ({ json: { telefone: digitos(d.telefone), nome: d.nome, texto: texto + '⁣' } }));\n});\n"
+      }
+    },
+    {
+      "id": "51d3053f-37d5-5d3f-ab2f-100bdf9cde27",
+      "name": "Achar WhatsApp do dono",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1760,
+        40
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.waha }}/api/contacts/check-exists",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "={{ $('Config').first().json.sessao }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.telefone }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "b43605ba-de65-58cb-a31c-9d9c917084b2",
+      "name": "Tem WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1980,
+        40
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "18782ec6-1ecf-5c37-8db8-702fd32ee6d6",
+              "leftValue": "={{ $json.numberExists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "4ce0e7e6-cfd9-587f-b7e0-a4c2f6f06e8d",
+      "name": "Enviar resumo",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2200,
+        20
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.waha }}/api/sendText",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $('Config').first().json.sessao, chatId: $json.chatId, text: $('Uma mensagem por dono').item.json.texto }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Todo dia às 20h": {
+      "main": [
+        [
+          {
+            "node": "Todas as lojas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testar agora": {
+      "main": [
+        [
+          {
+            "node": "Só a loja ativa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pedir resumo (webhook)": {
+      "main": [
+        [
+          {
+            "node": "Só a loja ativa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Todas as lojas": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Só a loja ativa": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Loja ativa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loja ativa": {
+      "main": [
+        [
+          {
+            "node": "Buscar resumos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar resumos": {
+      "main": [
+        [
+          {
+            "node": "Escolher lojas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escolher lojas": {
+      "main": [
+        [
+          {
+            "node": "Escrever resumo (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever resumo (IA)": {
+      "main": [
+        [
+          {
+            "node": "Uma mensagem por dono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Uma mensagem por dono": {
+      "main": [
+        [
+          {
+            "node": "Achar WhatsApp do dono",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar WhatsApp do dono": {
+      "main": [
+        [
+          {
+            "node": "Tem WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Enviar resumo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Escrever resumo (IA)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini reserva": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Escrever resumo (IA)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  }
+}

@@ -30,6 +30,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     nome: dados.nome,
                     login: dados.login,
                     email: dados.email || null,
+                    telefone: dados.telefone || null,
                     tipo: dados.tipo,
                     senha: dados.senha
                 });
@@ -39,13 +40,14 @@ document.addEventListener("DOMContentLoaded", function () {
                     nome: dados.nome,
                     login: dados.login,
                     email: dados.email || null,
+                    telefone: dados.telefone || null,
                     tipo: dados.tipo
                 });
             },
             excluir: function (id) {
                 return OmniAPI.delete(`/usuario/delete/${id}`);
             },
-            colunas: ["Nome / Login", "E-mail", "Tipo", "Criado em"]
+            colunas: ["Nome / Login", "E-mail", "WhatsApp", "Tipo", "Criado em"]
         },
         caixas: {
             titulo: "Caixas",
@@ -96,6 +98,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const nameInput = document.getElementById("user-name");
     const loginInput = document.getElementById("user-login");
     const emailInput = document.getElementById("user-email");
+    const phoneInput = document.getElementById("user-phone");
     const typeInput = document.getElementById("user-type");
     const passwordField = document.getElementById("user-password-field");
     const passwordInput = document.getElementById("user-password");
@@ -150,6 +153,7 @@ document.addEventListener("DOMContentLoaded", function () {
             nome: item.nome || "",
             login: item.login || "",
             email: item.email || "",
+            telefone: item.telefone || "",
             tipo: item.tipo || "",
             dataCriacao: item.dataCriacao || ""
         };
@@ -224,6 +228,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         return nomeCell + `
             <td>${registro.email ? escapeHTML(registro.email) : "—"}</td>
+            <td>${registro.telefone ? escapeHTML(registro.telefone) : "—"}</td>
             <td><span class="user-type-badge ${registro.tipo === "admin" ? "admin" : ""}">${escapeHTML(tipoLabel)}</span></td>
             <td>${formatDate(registro.dataCriacao)}</td>
         `;
@@ -371,6 +376,7 @@ document.addEventListener("DOMContentLoaded", function () {
             nameInput.value = registro.nome;
             loginInput.value = registro.login;
             emailInput.value = registro.email;
+            phoneInput.value = registro.telefone;
             typeInput.value = registro.tipo === "admin" ? "admin" : "empresa";
 
             if (ehVoce(registro)) {
@@ -415,6 +421,16 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     });
 
+    /* Máscara (00) 00000-0000; aceita +55 colado do WhatsApp. */
+    phoneInput.addEventListener("input", function () {
+        let numeros = phoneInput.value.replace(/\D/g, "");
+        if (numeros.startsWith("55") && numeros.length > 11) numeros = numeros.slice(2);
+        numeros = numeros.slice(0, 11);
+        phoneInput.value = numeros.length <= 10
+            ? numeros.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{4})(\d)/, "$1-$2")
+            : numeros.replace(/(\d{2})(\d)/, "($1) $2").replace(/(\d{5})(\d)/, "$1-$2");
+    });
+
     form.addEventListener("submit", async function (event) {
         event.preventDefault();
 
@@ -424,6 +440,7 @@ document.addEventListener("DOMContentLoaded", function () {
             nome: nameInput.value.trim(),
             login: loginInput.value.trim(),
             email: emailInput.value.trim(),
+            telefone: phoneInput.value.trim(),
             tipo: typeInput.value,
             senha: passwordInput.value
         };
@@ -440,6 +457,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (ehAdmin && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) {
             showToast("Informe um e-mail válido ou deixe o campo vazio.");
+            return;
+        }
+
+        if (ehAdmin && dados.telefone && dados.telefone.replace(/\D/g, "").length < 10) {
+            showToast("Informe o WhatsApp com DDD ou deixe o campo vazio.");
             return;
         }
 
