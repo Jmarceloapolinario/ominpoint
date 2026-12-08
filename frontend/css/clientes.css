@@ -549,3 +549,16 @@
     text-align: center !important;
     color: #8a93a1;
 }
+
+.client-action-button.whatsapp {
+    color: #1f9d55;
+}
+
+.client-action-button.whatsapp:hover {
+    color: #16803f;
+}
+
+.client-action-button:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+}

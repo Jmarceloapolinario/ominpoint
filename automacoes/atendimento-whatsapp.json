@@ -1,0 +1,1143 @@
+{
+  "name": "Omni Point · Atendimento WhatsApp",
+  "nodes": [
+    {
+      "id": "4d37890f-76f9-502a-b32e-abfb1c365211",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -360
+      ],
+      "parameters": {
+        "content": "## Atendimento pelo WhatsApp\nO WAHA manda cada mensagem para cá. O fluxo descobre quem escreveu (dono, cliente ou visitante) na API do Omni Point e responde com IA.\n\n- **Seu chat consigo mesmo** = cliente simulado\n- **Número de um dono** (ex.: Mayara) = modo gestão da loja dele\n- **Cliente cadastrado** = catálogo, dívida e encomendas\n- Qualquer outro número é ignorado",
+        "width": 560,
+        "height": 260,
+        "color": 4
+      }
+    },
+    {
+      "id": "10447e51-36c8-502e-8d86-d6a8fb1d05ee",
+      "name": "Webhook WAHA",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "omnipoint-whatsapp",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "l6rmtEsKxb5DQD6s",
+          "name": "Webhook WAHA → n8n (token)"
+        }
+      },
+      "webhookId": "702445bb-2027-5485-b0e2-13eb4eb1203e"
+    },
+    {
+      "id": "86ff7d54-789d-5b79-a3a7-82de8899b6ff",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f4c622fa-b986-5d43-ac19-8761a2dcaaa4",
+              "name": "api",
+              "value": "http://api-pdv:8000",
+              "type": "string"
+            },
+            {
+              "id": "0351aa59-415c-5b43-b175-5dde28927cee",
+              "name": "waha",
+              "value": "http://waha-api:3000",
+              "type": "string"
+            },
+            {
+              "id": "d83bdf0e-68f1-5f9a-94b4-8174470d8cab",
+              "name": "sessao",
+              "value": "WAHA",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "7bbffe3e-1634-5aba-ac66-18b4c3eebedd",
+      "name": "Filtrar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// Decide se a mensagem deve ser atendida e separa o que importa.\nconst body = $('Webhook WAHA').first().json.body ?? {};\nconst p = body.payload ?? {};\nconst ignorar = [];\n\nif (body.event !== 'message.any') return ignorar;   // o WAHA manda cada mensagem como \"message\" e \"message.any\"\nif (p.source === 'api') return ignorar;             // enviada pelo próprio bot: evita responder a si mesmo\n\nconst limpar = (id) => String(id ?? '').replace(/:\\d+(?=@)/, '');   // tira o \":12\" do aparelho\nconst de = limpar(p.from), para = limpar(p.to);\nconst eu = limpar(body.me?.id), meuLid = limpar(body.me?.lid);\n\nconst chat = p.fromMe ? para : de;\nif (!chat || /@(g\\.us|newsletter|broadcast)$/.test(chat) || chat.startsWith('status@')) return ignorar;\n\n// fromMe só conta no chat consigo mesmo (o \"cliente simulado\"); fora dele é você falando com alguém.\nconst autoconversa = !!p.fromMe && (para === eu || (meuLid !== '' && para === meuLid));\nif (p.fromMe && !autoconversa) return ignorar;\n\nif (p.timestamp && Date.now() / 1000 - p.timestamp > 300) return ignorar;   // mensagem antiga (reconexão)\n\nconst texto = String(p.body ?? '').trim();\nif (texto.includes('⁣')) return ignorar;       // marca invisível que o bot põe nas respostas\n\nconst tipo = p._data?.type;\nconst audio = !!p.hasMedia && (['ptt', 'audio'].includes(tipo) || String(p.media?.mimetype ?? '').startsWith('audio/'));\nif (!audio && (!texto || (tipo && tipo !== 'chat'))) return ignorar;   // foto, figurinha, documento...\n\nreturn [{ json: {\n  contato: autoconversa ? eu : chat,     // quem escreveu (pode vir como @lid)\n  chat: autoconversa ? eu : chat,        // para onde responder\n  autoconversa,\n  audio,\n  texto,\n  midia: audio ? String(p.media?.url ?? '') : '',\n  nome_whatsapp: p._data?.notifyName ?? '',\n} }];\n"
+      }
+    },
+    {
+      "id": "9dbaef83-f201-5893-9b67-b4ba463cff52",
+      "name": "Veio como LID?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f981000c-08c8-5a33-99d9-ae11661f9b9f",
+              "leftValue": "={{ $json.contato.endsWith('@lid') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "d7a05df5-b0a1-5627-bfba-5226a11226e2",
+      "name": "Descobrir o número",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        880,
+        -120
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.waha }}/api/{{ $('Config').first().json.sessao }}/lids/{{ encodeURIComponent($json.contato) }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "597e584d-2038-50b6-a736-a6f21a88a31d",
+      "name": "Quem é? (API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.api }}/bot/identificar",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ telefone: String($json.pn || $('Filtrar mensagem').first().json.contato).split('@')[0], autoconversa: $('Filtrar mensagem').first().json.autoconversa }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "a6e255a9-5000-569e-9668-81e2efb74bee",
+      "name": "Atender?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "82120829-3dd6-5031-842f-fe1d641fa049",
+              "leftValue": "={{ $json.atender }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "52143f80-4e8a-5140-9e5a-996099c771bd",
+      "name": "Mostrar digitando",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1540,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.waha }}/api/startTyping",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $('Config').first().json.sessao, chatId: $('Filtrar mensagem').first().json.chat }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "7e745524-335c-503f-8541-363a2d6468fa",
+      "name": "É áudio?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1760,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "7b475c3b-6c22-557f-8bf0-735247289840",
+              "leftValue": "={{ $('Filtrar mensagem').first().json.audio }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "af716cf8-320f-59bf-a547-ab660e6f7f6e",
+      "name": "Baixar áudio",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1980,
+        -160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Filtrar mensagem').first().json.midia.replace(/^https?:\\/\\/[^/]+/, $('Config').first().json.waha) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "6cc861eb-b3ef-5981-a468-fe9c4bb089ad",
+      "name": "Ajustar arquivo",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        -160
+      ],
+      "parameters": {
+        "jsCode": "// O WAHA salva a nota de voz como .oga; o Whisper só aceita extensões conhecidas.\nfor (const item of $input.all()) {\n  if (item.binary?.data) {\n    item.binary.data.fileName = 'audio.ogg';\n    item.binary.data.mimeType = 'audio/ogg';\n  }\n}\nreturn $input.all();\n"
+      }
+    },
+    {
+      "id": "01c51561-6399-5583-9299-5cef94a4e449",
+      "name": "Transcrever áudio (Whisper)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        2420,
+        -160
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/audio/transcriptions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "groqApi",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "whisper-large-v3-turbo"
+            },
+            {
+              "name": "language",
+              "value": "pt"
+            },
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "groqApi": {
+          "id": "0QWQHxmq5Wal82jJ",
+          "name": "Groq account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d829ddd3-0df7-57c9-867f-e36463a5870f",
+      "name": "Montar contexto",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2640,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const msg = $('Filtrar mensagem').first().json;\nconst quem = $('Quem é? (API)').first().json;\n\nlet texto = msg.texto;\nif (msg.audio) {\n  const transcricao = String($input.first().json.text ?? '').trim();\n  texto = transcricao\n    ? `[mensagem de voz, transcrita] ${transcricao}`\n    : '[a pessoa mandou um áudio que não deu para entender; peça para repetir ou escrever]';\n}\n\nconst agora = new Date().toLocaleString('pt-BR', {\n  timeZone: 'America/Sao_Paulo', weekday: 'long', day: '2-digit', month: '2-digit',\n  year: 'numeric', hour: '2-digit', minute: '2-digit',\n});\nconst c = quem.cliente;\nconst dinheiro = (v) => Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\nconst situacao = c\n  ? `Cliente cadastrado (${c.nome}). Fiado em aberto: ${dinheiro(c.divida)}${c.prazoDivida ? `, prazo: ${c.prazoDivida}` : ''}.`\n  : 'Ainda não é cliente cadastrado da loja (não tem fiado).';\n\nreturn [{ json: {\n  texto,\n  perfil: quem.perfil,\n  nome: quem.nome || msg.nome_whatsapp || null,\n  telefone: quem.telefone,\n  loja_id: quem.loja?.id,\n  loja_nome: quem.loja?.nome,\n  situacao,\n  regras: quem.regras,\n  agora,\n  chat: msg.chat,\n  sessao_memoria: `${quem.perfil}-${quem.loja?.id}-${quem.telefone}`,\n} }];\n"
+      }
+    },
+    {
+      "id": "3aac0df3-46ec-5414-9e2b-f755e6bc2e23",
+      "name": "É dono?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        2860,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "03d88f2c-54ac-5040-9c80-2155b72c5f35",
+              "leftValue": "={{ $json.perfil === 'dono' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "b6702b04-620d-5f5e-a95e-5f40bda1d478",
+      "name": "Atendente (cliente)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3140,
+        120
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.texto }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=Você é o atendente virtual da loja \"{{ $json.loja_nome }}\" no WhatsApp. Fale em português do Brasil, com simpatia e em mensagens curtas (no máximo 8 linhas; listas com \"•\").\nAgora é {{ $json.agora }} (horário de Brasília).\n\nQuem está falando: {{ $json.nome || 'nome não informado' }}. {{ $json.situacao }}\n\nO que você faz:\n1. Catálogo, preços e disponibilidade: consulte SEMPRE a ferramenta consultar_catalogo antes de falar de produto, preço ou estoque. Nunca invente produto, preço ou quantidade. Não diga quantas unidades há em estoque, só se tem ou não (a menos que o cliente peça mais do que existe).\n2. Fiado: informe o valor e o prazo acima quando perguntarem. Não negocie, não dê desconto e não registre pagamento: isso é só pessoalmente com o dono.\n3. Encomendas: monte o pedido com o cliente (produtos do catálogo, quantidades e quando vai buscar). Antes de registrar, mostre o resumo com preço de cada item e o total e peça confirmação. Só chame registrar_encomenda depois de o cliente confirmar. Depois, diga o número da encomenda e que ela fica pendente até a loja confirmar; a loja avisa por aqui quando confirmar e quando estiver pronta.\n4. Andamento das encomendas: use minhas_encomendas. Status: pendente = aguardando a loja confirmar; confirmada = a loja aceitou; pronta = pode buscar; entregue; cancelada.\n5. Dúvidas sobre a loja: responda com as regras abaixo. Se não souber, diga que vai passar a pergunta para o dono.\n\nSe uma ferramenta devolver erro (produto esgotado, estoque insuficiente, nome ambíguo), explique com suas palavras e ofereça alternativas do catálogo.\nNão converse sobre assuntos fora da loja.\nFormatação do WhatsApp: negrito com *um asterisco*, sem títulos com # e sem tabelas. Valores como R$ 12,90.\n\nRegras da loja:\n{{ $json.regras }}",
+          "maxIterations": 8
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "0c0c33e6-9fb3-54dc-a3e6-bea50e44cead",
+      "name": "Assistente (dono)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        3140,
+        -340
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.texto }}",
+        "needsFallback": true,
+        "options": {
+          "systemMessage": "=Você é o assistente de gestão da loja \"{{ $json.loja_nome }}\" no WhatsApp, falando com {{ $json.nome }}, dono(a) da loja. Agora é {{ $json.agora }} (horário de Brasília).\nResponda em português, direto ao ponto, em mensagens curtas de WhatsApp (listas com \"•\").\n\n- Use resumo_da_loja para vendas de hoje, estoque baixo, encomendas em aberto, clientes e maiores devedores.\n- Use consultar_estoque para um produto específico (preço e quantidade).\n- Nunca invente números: busque nas ferramentas.\n- Se pedirem algo que não dá para fazer pelo WhatsApp (cadastrar produto, mudar o status de uma encomenda, registrar pagamento), explique que é pela tela do Omni Point.\nFormatação do WhatsApp: negrito com *um asterisco*, sem títulos com # e sem tabelas. Valores como R$ 1.234,56.",
+          "maxIterations": 8
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "d9c29f5a-86e3-5580-910d-f5ce72d1603e",
+      "name": "Claude Haiku (cliente)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2820,
+        380
+      ],
+      "parameters": {
+        "model": "anthropic/claude-haiku-5.5",
+        "options": {
+          "temperature": 0.4,
+          "maxTokens": 2000
+        }
+      },
+      "credentials": {
+        "openRouterApi": {
+          "id": "IuTdHCrKfIpBWZHE",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "id": "0cb3dc94-2c35-5311-9014-41890d5c5943",
+      "name": "Gemini reserva (cliente)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2960,
+        380
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bSerMwuZXCg2fQsN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "d29e2b7d-f172-5600-bab9-ef80bfe7309e",
+      "name": "Memória (cliente)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        3100,
+        380
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Montar contexto').first().json.sessao_memoria }}",
+        "contextWindowLength": 12
+      }
+    },
+    {
+      "id": "cd8d26a0-705a-5990-840e-763389175872",
+      "name": "consultar_catalogo",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        3240,
+        380
+      ],
+      "parameters": {
+        "toolDescription": "Busca produtos da loja com preço e disponibilidade. Use antes de falar de qualquer produto.",
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api }}/bot/catalogo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "loja_id",
+              "value": "={{ $('Montar contexto').first().json.loja_id }}"
+            },
+            {
+              "name": "busca",
+              "value": "={{ $fromAI('busca', 'Palavras do produto sem acento, ex.: arroz, cafe, leite. Vazio para listar o catálogo todo.', 'string', '') }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "e7e99703-b558-5f4d-bad2-f15306a7fa54",
+      "name": "registrar_encomenda",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        3380,
+        380
+      ],
+      "parameters": {
+        "toolDescription": "Registra a encomenda do cliente. Só use depois de o cliente confirmar o resumo do pedido.",
+        "method": "POST",
+        "url": "={{ $('Config').first().json.api }}/bot/encomendas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ loja_id: $('Montar contexto').first().json.loja_id, telefone: $('Montar contexto').first().json.telefone, nome: $('Montar contexto').first().json.nome, itens: $fromAI('itens', 'Lista de itens, cada um com produto (nome como aparece no catálogo) e quantidade (número inteiro)', 'json'), retirada: $fromAI('retirada', 'Quando o cliente vai buscar, ex.: hoje às 18h. Vazio se não disse.', 'string', ''), observacao: $fromAI('observacao', 'Observação do cliente. Vazio se não houver.', 'string', '') }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "3f8dade0-b231-5c69-9e2d-1d28ecc0f654",
+      "name": "minhas_encomendas",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        3520,
+        380
+      ],
+      "parameters": {
+        "toolDescription": "Lista as últimas encomendas deste cliente com o status de cada uma.",
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api }}/bot/encomendas",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "loja_id",
+              "value": "={{ $('Montar contexto').first().json.loja_id }}"
+            },
+            {
+              "name": "telefone",
+              "value": "={{ $('Montar contexto').first().json.telefone }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "992ba788-e36c-54ff-b95d-fad300db6f97",
+      "name": "Claude Haiku (dono)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        2820,
+        -560
+      ],
+      "parameters": {
+        "model": "anthropic/claude-haiku-5.5",
+        "options": {
+          "temperature": 0.4,
+          "maxTokens": 2000
+        }
+      },
+      "credentials": {
+        "openRouterApi": {
+          "id": "IuTdHCrKfIpBWZHE",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "id": "11b3fc07-e4a1-54e3-b0b4-261f7cfb7453",
+      "name": "Gemini reserva (dono)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        2960,
+        -560
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.4
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bSerMwuZXCg2fQsN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "6334fa44-399b-5708-a075-92900c675cc9",
+      "name": "Memória (dono)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        3100,
+        -560
+      ],
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Montar contexto').first().json.sessao_memoria }}",
+        "contextWindowLength": 12
+      }
+    },
+    {
+      "id": "81ac02a3-f9c6-54b3-ad45-e3bb22727e7b",
+      "name": "resumo_da_loja",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        3240,
+        -560
+      ],
+      "parameters": {
+        "toolDescription": "Resumo da loja agora: vendas de hoje, estoque baixo, encomendas em aberto, clientes e maiores devedores.",
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api }}/bot/dono/resumo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "loja_id",
+              "value": "={{ $('Montar contexto').first().json.loja_id }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "ee414922-1d6f-51b2-b004-f67b554df327",
+      "name": "consultar_estoque",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.4,
+      "position": [
+        3380,
+        -560
+      ],
+      "parameters": {
+        "toolDescription": "Busca produtos da loja com preço e quantidade em estoque.",
+        "method": "GET",
+        "url": "={{ $('Config').first().json.api }}/bot/catalogo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "loja_id",
+              "value": "={{ $('Montar contexto').first().json.loja_id }}"
+            },
+            {
+              "name": "busca",
+              "value": "={{ $fromAI('busca', 'Palavras do produto sem acento. Vazio para todos.', 'string', '') }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      }
+    },
+    {
+      "id": "061082c4-ba3f-5d26-ab42-7d7ccae06035",
+      "name": "Preparar resposta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3460,
+        0
+      ],
+      "parameters": {
+        "jsCode": "let texto = String($input.first().json.output ?? '').trim();\nif (!texto) texto = 'Desculpe, tive um problema para responder agora. Pode mandar de novo daqui a pouco?';\ntexto = texto\n  .replace(/\\*\\*(.+?)\\*\\*/g, '*$1*')          // no WhatsApp o negrito é com um asterisco\n  .replace(/^#{1,6}\\s*(.+)$/gm, '*$1*')       // títulos viram negrito\n  .replace(/\\[([^\\]]+)\\]\\((https?:[^)]+)\\)/g, '$1: $2');\n// A marca invisível (U+2063) identifica as respostas do bot, para ele nunca responder a si mesmo.\nreturn [{ json: { chat: $('Montar contexto').first().json.chat, texto: texto + '⁣' } }];\n"
+      }
+    },
+    {
+      "id": "f422e78e-27a6-59cf-841c-7c41c36b5a08",
+      "name": "Responder no WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        3680,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.waha }}/api/sendText",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $('Config').first().json.sessao, chatId: $json.chat, text: $json.texto }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook WAHA": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Filtrar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filtrar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Veio como LID?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Descobrir o número": {
+      "main": [
+        [
+          {
+            "node": "Quem é? (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Quem é? (API)": {
+      "main": [
+        [
+          {
+            "node": "Atender?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mostrar digitando": {
+      "main": [
+        [
+          {
+            "node": "É áudio?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baixar áudio": {
+      "main": [
+        [
+          {
+            "node": "Ajustar arquivo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ajustar arquivo": {
+      "main": [
+        [
+          {
+            "node": "Transcrever áudio (Whisper)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcrever áudio (Whisper)": {
+      "main": [
+        [
+          {
+            "node": "Montar contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar contexto": {
+      "main": [
+        [
+          {
+            "node": "É dono?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atendente (cliente)": {
+      "main": [
+        [
+          {
+            "node": "Preparar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assistente (dono)": {
+      "main": [
+        [
+          {
+            "node": "Preparar resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar resposta": {
+      "main": [
+        [
+          {
+            "node": "Responder no WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio como LID?": {
+      "main": [
+        [
+          {
+            "node": "Descobrir o número",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Quem é? (API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Atender?": {
+      "main": [
+        [
+          {
+            "node": "Mostrar digitando",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É áudio?": {
+      "main": [
+        [
+          {
+            "node": "Baixar áudio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É dono?": {
+      "main": [
+        [
+          {
+            "node": "Assistente (dono)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku (cliente)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini reserva (cliente)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Memória (cliente)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_catalogo": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_encomenda": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "minhas_encomendas": {
+      "ai_tool": [
+        [
+          {
+            "node": "Atendente (cliente)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku (dono)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistente (dono)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini reserva (dono)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Assistente (dono)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Memória (dono)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Assistente (dono)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "resumo_da_loja": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente (dono)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_estoque": {
+      "ai_tool": [
+        [
+          {
+            "node": "Assistente (dono)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  }
+}

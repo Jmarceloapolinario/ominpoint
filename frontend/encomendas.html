@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni Point | Encomendas</title>
+    <script src="js/api.js"></script>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/clientes.css">
+    <link rel="stylesheet" href="css/encomendas.css">
+
+    <script src="https://unpkg.com/lucide@latest" defer></script>
+    <script src="js/layout.js" defer></script>
+    <script src="js/encomendas.js" defer></script>
+</head>
+<body>
+
+<div class="app">
+
+    <aside class="sidebar">
+
+        <div class="logo">
+            <img
+                src="assets/ominpoint-logo-icon.png"
+                alt="Logo Omni Point"
+                class="logo-image"
+            >
+
+            <div class="logo-text">
+                <strong>Omni Point</strong>
+                <span>Gestão Inteligente</span>
+            </div>
+        </div>
+
+        <nav class="menu">
+
+            <a href="index.html" class="menu-item">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pdv.html" class="menu-item">
+                <i data-lucide="shopping-cart"></i>
+                <span>PDV / Vendas</span>
+            </a>
+
+            <a href="estoque.html" class="menu-item">
+                <i data-lucide="package"></i>
+                <span>Estoque</span>
+            </a>
+
+            <a href="clientes.html" class="menu-item">
+                <i data-lucide="users"></i>
+                <span>Clientes</span>
+            </a>
+
+            <a href="encomendas.html" class="menu-item active">
+                <i data-lucide="clipboard-list"></i>
+                <span>Encomendas</span>
+            </a>
+
+            <a href="usuarios.html" class="menu-item">
+                <i data-lucide="user-round-pen"></i>
+                <span>Usuários</span>
+            </a>
+
+            <a href="configuracoes.html" class="menu-item">
+                <i data-lucide="settings"></i>
+                <span>Configurações</span>
+            </a>
+
+        </nav>
+
+        <div class="store">
+            <div class="store-icon">M</div>
+
+            <div class="store-info">
+                <strong>Mercado Silva</strong>
+                <span>CNPJ: 12.345.../0001</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="header">
+
+            <div class="header-title">
+                <h1>Encomendas</h1>
+                <p>Pedidos que os clientes fazem pelo WhatsApp. Confirme, avise quando estiver pronto e marque a entrega.</p>
+            </div>
+
+            <div class="header-actions">
+
+                <button class="notification" type="button" aria-label="Notificações">
+                    <i data-lucide="bell"></i>
+                </button>
+
+                <div class="profile-avatar">CA</div>
+
+                <div class="profile-info">
+                    <strong>Carlos Alberto</strong>
+                    <span>Gerente</span>
+                </div>
+
+            </div>
+
+        </header>
+
+        <section class="clients-content orders-content">
+
+            <div class="orders-toolbar">
+
+                <div class="orders-tabs" id="orders-tabs" role="tablist" aria-label="Filtrar por status"></div>
+
+                <div class="clients-search orders-search">
+                    <i data-lucide="search"></i>
+
+                    <input
+                        type="search"
+                        id="order-search"
+                        placeholder="Buscar por cliente, telefone ou nº..."
+                        aria-label="Buscar encomendas"
+                    >
+                </div>
+
+                <button class="orders-refresh" id="orders-refresh" type="button" title="Atualizar agora">
+                    <i data-lucide="refresh-cw"></i>
+                    <span id="orders-updated">Atualizar</span>
+                </button>
+
+            </div>
+
+            <div class="orders-grid" id="orders-grid"></div>
+
+            <div class="clients-empty orders-empty" id="orders-empty" hidden>
+                <i data-lucide="clipboard-list"></i>
+                <strong id="orders-empty-title">Nenhuma encomenda por aqui</strong>
+                <span id="orders-empty-text">Quando um cliente fizer um pedido pelo WhatsApp, ele aparece nesta tela.</span>
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<div class="clients-toast" id="orders-toast"></div>
+
+</body>
+</html>

@@ -5,7 +5,7 @@ import threading
 import urllib.error
 import urllib.request
 
-from config.ambiente import N8N_WEBHOOK_EVENTOS
+from config.ambiente import BOT_API_KEY, N8N_WEBHOOK_EVENTOS
 
 log = logging.getLogger("omnipoint.notificacao")
 
@@ -20,10 +20,11 @@ def enviar_evento(dados: dict, timeout: float = 20) -> dict:
         raise NotificacaoIndisponivel("Integração com o n8n desativada (N8N_WEBHOOK_EVENTOS não definida).")
 
     corpo = json.dumps(dados, default=str, ensure_ascii=False).encode("utf-8")
-    requisicao = urllib.request.Request(
-        N8N_WEBHOOK_EVENTOS, data=corpo, method="POST",
-        headers={"Content-Type": "application/json"},
-    )
+    cabecalhos = {"Content-Type": "application/json"}
+    if BOT_API_KEY:
+        # O webhook do n8n confere a mesma chave que ele usa para chamar as rotas /bot.
+        cabecalhos["X-Bot-Key"] = BOT_API_KEY
+    requisicao = urllib.request.Request(N8N_WEBHOOK_EVENTOS, data=corpo, method="POST", headers=cabecalhos)
     try:
         with urllib.request.urlopen(requisicao, timeout=timeout) as resposta:
             texto = resposta.read().decode("utf-8") or "{}"

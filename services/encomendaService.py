@@ -3,10 +3,12 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from config.horario import agora
-from models import Encomenda
+from config.telefone import chave_telefone
+from models import Cliente, Encomenda
 from models.encomendaModel import STATUS_ENCOMENDA
 
 STATUS_ABERTOS = ("pendente", "confirmada", "pronta")
+STATUS_AVISADOS = ("confirmada", "pronta", "cancelada")  # o cliente recebe estes pelo WhatsApp
 
 
 def encomenda_publica(encomenda: Encomenda) -> dict:
@@ -61,8 +63,30 @@ class EncomendaService:
         )
         if not encomenda:
             raise LookupError("Encomenda não encontrada")
+        anterior = encomenda.status
         encomenda.status = status
         encomenda.dataAtualizacao = agora()
         self.db.commit()
         self.db.refresh(encomenda)
-        return encomenda_publica(encomenda)
+        resultado = encomenda_publica(encomenda)
+        resultado["avisarCliente"] = status != anterior and self._cliente_pode_ser_avisado(encomenda)
+        return resultado
+
+    def _cliente_pode_ser_avisado(self, encomenda: Encomenda) -> bool:
+        """O aviso de status só vai para quem fez a encomenda pelo WhatsApp e já falou com o bot.
+
+        O bot roda num número pessoal: as encomendas de demonstração têm
+        telefones inventados e não podem receber mensagem.
+        """
+        if encomenda.status not in STATUS_AVISADOS or encomenda.origem != "whatsapp":
+            return False
+        if not chave_telefone(encomenda.telefone):
+            return False
+        if encomenda.cliente_id is None:
+            return True  # visitante: o telefone veio da própria conversa com o bot
+        cliente = (
+            self.db.query(Cliente)
+            .filter(Cliente.id == encomenda.cliente_id, Cliente.usuario_id == self.usuario_id)
+            .first()
+        )
+        return bool(cliente and cliente.whatsappEm)

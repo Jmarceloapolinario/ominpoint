@@ -1,0 +1,618 @@
+{
+  "name": "Omni Point · Avisos e cobrança",
+  "nodes": [
+    {
+      "id": "61c34f87-9522-5b14-8569-f917a4b2c478",
+      "name": "Nota 0",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -120,
+        -420
+      ],
+      "parameters": {
+        "content": "## Avisos da API e cobrança\nA API do Omni Point chama este webhook quando:\n- uma venda deixa produtos com **estoque baixo**\n- um cliente faz uma **encomenda** pelo WhatsApp\n- a loja **confirma, apronta ou cancela** uma encomenda (o cliente é avisado)\n- o dono clica em **Cobrar no WhatsApp** (a IA escreve o lembrete)\n\nEstoque baixo e encomenda nova vão para o WhatsApp do dono.",
+        "width": 540,
+        "height": 280,
+        "color": 4
+      }
+    },
+    {
+      "id": "28f50e05-6232-5a24-a597-c92f3d3b9e15",
+      "name": "Evento da API",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "omnipoint-eventos",
+        "responseMode": "responseNode",
+        "options": {},
+        "authentication": "headerAuth"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "75gQM2NZZWdilVRN",
+          "name": "Omni Point API (X-Bot-Key)"
+        }
+      },
+      "webhookId": "63e02635-508c-5066-8b89-9f7e63a48ce1"
+    },
+    {
+      "id": "dd5af592-d331-57dd-b32e-f6a84612ae42",
+      "name": "Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "mode": "manual",
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e6379a4c-05ad-5777-809c-deec9196be7f",
+              "name": "api",
+              "value": "http://api-pdv:8000",
+              "type": "string"
+            },
+            {
+              "id": "a481e30d-0e24-50f1-a7b0-29349f7d6ab7",
+              "name": "waha",
+              "value": "http://waha-api:3000",
+              "type": "string"
+            },
+            {
+              "id": "abb407ae-fb19-5fd3-a9f4-ddd360d2643c",
+              "name": "sessao",
+              "value": "WAHA",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "61246b1d-59c7-5a2d-bd96-25a8833ac76c",
+      "name": "É cobrança?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f55d5e36-881e-51a3-b627-a480c545d6ba",
+              "leftValue": "={{ $('Evento da API').first().json.body.evento === 'cobranca' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "1538f95c-1352-50bd-a473-9d5dc9e49a7d",
+      "name": "Responder recebido",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        660,
+        160
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={\"recebido\": true}",
+        "options": {}
+      }
+    },
+    {
+      "id": "a6e78a7b-a7ca-52cb-9ad5-b7b24ba1eb5d",
+      "name": "Montar aviso",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        160
+      ],
+      "parameters": {
+        "jsCode": "// Telefone do cadastro → só dígitos, com o 55 do Brasil.\nconst digitos = (t) => {\n  const d = String(t ?? '').replace(/\\D/g, '');\n  return d.length === 10 || d.length === 11 ? '55' + d : d;\n};\n\nconst ev = $('Evento da API').first().json.body;\nconst dinheiro = (v) => Number(v ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\nconst telefoneBonito = (t) => {\n  let d = String(t ?? '').replace(/\\D/g, '');\n  if (d.startsWith('55') && d.length >= 12) d = d.slice(2);\n  return d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, -4)}-${d.slice(-4)}` : String(t ?? '');\n};\nconst MARCA = '⁣';   // marca invisível das mensagens do bot\nconst e = ev.encomenda ?? {};\nconst paraDonos = (texto) => (ev.donos ?? []).map((d) => ({ json: { telefone: digitos(d.telefone), nome: d.nome, texto: texto + MARCA } }));\n\nif (ev.evento === 'estoque_baixo') {\n  const linhas = (ev.itens ?? []).map((i) =>\n    i.quantidade <= 0 ? `• ${i.produto}: *esgotado*` : `• ${i.produto}: ${i.quantidade} un.`);\n  return paraDonos(`⚠️ *Estoque baixo* na loja ${ev.loja?.nome}\\n\\n${linhas.join('\\n')}\\n\\nHora de repor!`);\n}\n\nif (ev.evento === 'nova_encomenda') {\n  const itens = (e.itens ?? []).map((i) => `• ${i.quantidade}x ${i.produto}: ${dinheiro(i.subtotal)}`);\n  return paraDonos([\n    `🛒 *Nova encomenda #${e.id}* pelo WhatsApp`,\n    `Cliente: ${e.cliente}${e.telefone ? ` · ${telefoneBonito(e.telefone)}` : ''}`,\n    '',\n    ...itens,\n    `*Total: ${dinheiro(e.total)}*`,\n    e.retirada ? `Retirada: ${e.retirada}` : null,\n    e.observacao ? `Obs.: ${e.observacao}` : null,\n    '',\n    'Confirme na tela de Encomendas do Omni Point.',\n  ].filter((l) => l !== null).join('\\n'));\n}\n\nif (ev.evento === 'encomenda_status') {   // a loja mudou o status: avisa o cliente\n  const primeiro = String(e.cliente ?? '').split(' ')[0];\n  const textos = {\n    confirmada: `✅ Oi, ${primeiro}! A loja ${ev.loja?.nome} confirmou sua encomenda *#${e.id}* (${dinheiro(e.total)}).` +\n      (e.retirada ? `\\nRetirada: ${e.retirada}.` : '') + '\\nAvisamos aqui quando estiver pronta.',\n    pronta: `📦 ${primeiro}, sua encomenda *#${e.id}* está pronta! Pode passar na loja ${ev.loja?.nome} para buscar.` +\n      `\\nTotal: ${dinheiro(e.total)}, pagamento na retirada (dinheiro, Pix ou cartão).`,\n    cancelada: `❌ ${primeiro}, a encomenda *#${e.id}* foi cancelada pela loja ${ev.loja?.nome}.` +\n      '\\nSe quiser, é só chamar aqui para fazer um novo pedido.',\n  };\n  const texto = textos[e.status];\n  return texto && e.telefone ? [{ json: { telefone: digitos(e.telefone), nome: e.cliente, texto: texto + MARCA } }] : [];\n}\n\nreturn [];\n"
+      }
+    },
+    {
+      "id": "bf12f71d-b38b-595d-aa60-6bdd9c6efbca",
+      "name": "Achar WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1100,
+        160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.waha }}/api/contacts/check-exists",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "={{ $('Config').first().json.sessao }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.telefone }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f4ff78c6-7a88-52d5-ad28-db10cc4f178a",
+      "name": "Tem WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "98ea9cd5-950d-596e-92d2-e6f7353c3e64",
+              "leftValue": "={{ $json.numberExists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "3c144051-eb30-5158-86e5-3301955dfc1e",
+      "name": "Enviar aviso",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1540,
+        140
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.waha }}/api/sendText",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $('Config').first().json.sessao, chatId: $json.chatId, text: $('Montar aviso').item.json.texto }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "id": "01f7b8a2-6c24-5268-afc2-177302d246dc",
+      "name": "Escrever cobrança (IA)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        660,
+        -160
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "=Escreva uma mensagem de WhatsApp curta e educada lembrando um cliente do fiado em aberto.\n\nLoja: {{ $('Evento da API').first().json.body.loja.nome }}\nCliente: {{ $('Evento da API').first().json.body.cliente.nome }}\nValor em aberto: R$ {{ Number($('Evento da API').first().json.body.cliente.divida).toFixed(2).replace('.', ',') }}\nPrazo combinado: {{ $('Evento da API').first().json.body.cliente.prazoDivida || 'não informado' }}\n\nRegras: trate pelo primeiro nome; tom gentil, sem ameaça nem pressão; lembre que o pagamento é na loja (dinheiro, Pix ou cartão); se já tiver pago, peça para desconsiderar; no máximo 5 linhas; negrito do WhatsApp com *um asterisco*; assine como a loja. Responda só com a mensagem.",
+        "batching": {},
+        "needsFallback": true
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "80694a1d-4d54-5f34-b6eb-ec1ece4ebc75",
+      "name": "Claude Haiku",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        600,
+        -360
+      ],
+      "parameters": {
+        "model": "anthropic/claude-haiku-5.5",
+        "options": {
+          "temperature": 0.6,
+          "maxTokens": 1500
+        }
+      },
+      "credentials": {
+        "openRouterApi": {
+          "id": "IuTdHCrKfIpBWZHE",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "id": "21464377-796c-55f0-b93b-51a021d6770a",
+      "name": "Gemini reserva",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        740,
+        -360
+      ],
+      "parameters": {
+        "modelName": "models/gemini-3.1-flash-lite",
+        "options": {
+          "temperature": 0.6
+        }
+      },
+      "credentials": {
+        "googlePalmApi": {
+          "id": "bSerMwuZXCg2fQsN",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "id": "533fd234-6f62-57b2-b5ad-1aa54cc35ddb",
+      "name": "Preparar cobrança",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        -160
+      ],
+      "parameters": {
+        "jsCode": "// Telefone do cadastro → só dígitos, com o 55 do Brasil.\nconst digitos = (t) => {\n  const d = String(t ?? '').replace(/\\D/g, '');\n  return d.length === 10 || d.length === 11 ? '55' + d : d;\n};\n\nconst ev = $('Evento da API').first().json.body;\nconst c = ev.cliente ?? {};\nconst primeiro = String(c.nome ?? '').split(' ')[0];\nconst valor = Number(c.divida ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\nlet texto = String($input.first().json.text ?? '').trim().replace(/\\*\\*(.+?)\\*\\*/g, '*$1*');\nif (!texto) {   // a IA falhou: manda um lembrete padrão\n  texto = `Olá, ${primeiro}! Passando para lembrar do fiado de *${valor}* na ${ev.loja?.nome}` +\n    `${c.prazoDivida ? ` (prazo: ${c.prazoDivida})` : ''}. Quando puder, é só passar na loja. ` +\n    'Se já pagou, desconsidere. Obrigado!';\n}\nreturn [{ json: { telefone: digitos(c.telefone), nome: c.nome, texto: texto + '⁣' } }];\n"
+      }
+    },
+    {
+      "id": "7ebdeecb-f2f8-5892-a6da-e25386d714b7",
+      "name": "Achar WhatsApp do cliente",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1100,
+        -160
+      ],
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $('Config').first().json.waha }}/api/contacts/check-exists",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "session",
+              "value": "={{ $('Config').first().json.sessao }}"
+            },
+            {
+              "name": "phone",
+              "value": "={{ $json.telefone }}"
+            }
+          ]
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "id": "f57051f1-daa2-5da1-ad92-52fc4ec3f2f8",
+      "name": "Cliente tem WhatsApp?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1320,
+        -160
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "cf40ed7e-7c32-5217-8ad5-11da81f8d4e5",
+              "leftValue": "={{ $json.numberExists }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "0a4e7b7a-85b7-521e-9579-1472ac5d3037",
+      "name": "Enviar cobrança",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1540,
+        -260
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Config').first().json.waha }}/api/sendText",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ session: $('Config').first().json.sessao, chatId: $json.chatId, text: $('Preparar cobrança').item.json.texto }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RzJpzn7hUvsRpSU3",
+          "name": "WAHA (X-Api-Key)"
+        }
+      }
+    },
+    {
+      "id": "4ff6864f-d8ea-59db-9e9b-fc6b23a2f1e0",
+      "name": "Responder: enviada",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1760,
+        -260
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ enviado: true, mensagem: `Lembrete enviado para ${$('Preparar cobrança').first().json.nome} pelo WhatsApp.`, texto: $('Preparar cobrança').first().json.texto.replace('\\u2063', '') }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "46c88c7e-b2f2-5a31-a6c2-051578c1a109",
+      "name": "Responder: sem WhatsApp",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1540,
+        -60
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ enviado: false, mensagem: `O número de ${$('Preparar cobrança').first().json.nome} não tem WhatsApp.` }) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Evento da API": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "É cobrança?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Responder recebido": {
+      "main": [
+        [
+          {
+            "node": "Montar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montar aviso": {
+      "main": [
+        [
+          {
+            "node": "Achar WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar WhatsApp": {
+      "main": [
+        [
+          {
+            "node": "Tem WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Escrever cobrança (IA)": {
+      "main": [
+        [
+          {
+            "node": "Preparar cobrança",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar cobrança": {
+      "main": [
+        [
+          {
+            "node": "Achar WhatsApp do cliente",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Achar WhatsApp do cliente": {
+      "main": [
+        [
+          {
+            "node": "Cliente tem WhatsApp?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar cobrança": {
+      "main": [
+        [
+          {
+            "node": "Responder: enviada",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "É cobrança?": {
+      "main": [
+        [
+          {
+            "node": "Escrever cobrança (IA)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder recebido",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Enviar aviso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cliente tem WhatsApp?": {
+      "main": [
+        [
+          {
+            "node": "Enviar cobrança",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Responder: sem WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude Haiku": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Escrever cobrança (IA)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini reserva": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Escrever cobrança (IA)",
+            "type": "ai_languageModel",
+            "index": 1
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo",
+    "saveDataSuccessExecution": "all",
+    "saveManualExecutions": true
+  }
+}
